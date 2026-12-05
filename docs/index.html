@@ -5,181 +5,284 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Musical Chairs: 1 in 3 players changed teams. What did that mean for the Big Ten?</title>
   <meta name="description" content="A data story about transfers, the Big Ten and crowds in NCAA Division I women's basketball, 2006–2026 (ESPN data via wehoop).">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23FBFAF7%22/%3E%3Ccircle cx=%2211%22 cy=%2216%22 r=%225%22 fill=%22%231F5BB8%22/%3E%3Ccircle cx=%2222%22 cy=%2216%22 r=%225%22 fill=%22%237A756D%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the story</a>
+<a class="skip" href="#tabpanels">Skip to the story</a>
 
 <header class="masthead">
-  <p class="kicker">BTAA Love Data Week 2027 · Data Viz Championship</p>
-  <h1>Musical Chairs: <span data-fact="title_one_in">1 in 3</span> players changed teams. What did that mean for the Big Ten?</h1>
-  <p class="subtitle">An analysis of NCAA Division I women's basketball, 2006–2026, built from ESPN game, box-score and
-    play-by-play data published by the SportsDataverse <em>wehoop</em> project.</p>
-  <p class="howto">Hover or tap any chart for exact values and sample sizes. Every chart has a data table underneath.
-    A season is named by the year it ends (2026 = 2025-26).</p>
+  <div class="wrap bar">
+    <a class="wordmark" href="#overview">Musical Chairs</a>
+    <nav class="tabs" role="tablist" aria-label="Chapters" id="tablist">
+      <button role="tab" id="tab-overview" aria-controls="panel-overview" data-tab="overview" aria-selected="true">Overview</button>
+      <button role="tab" id="tab-reshuffle" aria-controls="panel-reshuffle" data-tab="reshuffle" aria-selected="false" tabindex="-1"><span class="tnum">1</span>Reshuffle</button>
+      <button role="tab" id="tab-bigten" aria-controls="panel-bigten" data-tab="bigten" aria-selected="false" tabindex="-1"><span class="tnum">2</span>Big Ten</button>
+      <button role="tab" id="tab-twist" aria-controls="panel-twist" data-tab="twist" aria-selected="false" tabindex="-1"><span class="tnum">3</span>Twist</button>
+      <button role="tab" id="tab-crowds" aria-controls="panel-crowds" data-tab="crowds" aria-selected="false" tabindex="-1"><span class="tnum">4</span>Crowds</button>
+      <button role="tab" id="tab-traps" aria-controls="panel-traps" data-tab="traps" aria-selected="false" tabindex="-1"><span class="tnum">5</span>Traps</button>
+    </nav>
+    <div class="bar-right">
+      <a class="howlink" href="#how">How this was made</a>
+      <button type="button" class="onepage-toggle" id="onepage" aria-pressed="false">Read as one page</button>
+    </div>
+  </div>
 </header>
 
-<main id="main">
+<main id="tabpanels">
 
-  <!-- ============================ PANEL 1 ============================ -->
-  <section class="panel" id="reshuffle" aria-labelledby="h-reshuffle">
-    <p class="panel-num">1 · The reshuffle</p>
-    <h2 id="h-reshuffle">In seven seasons, changing teams went from rare to routine</h2>
-    <p class="lede">Of all Division I players who played in two seasons, how many were wearing a different team's
-      jersey the second time? Before 2021 most transferring players had to sit out a year, so the default view below
-      also counts players who came back after a one-season gap.</p>
-
-    <div class="controls" role="group" aria-label="Transfer definition">
-      <span class="controls-label">Count a player on a new team…</span>
-      <div class="seg">
-        <button type="button" data-def="B" aria-pressed="true">even after a 1-season gap</button>
-        <button type="button" data-def="A" aria-pressed="false">only the very next season</button>
+  <!-- ============================ OVERVIEW ============================ -->
+  <section class="tabpanel overview" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+    <div class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="eyebrow">BTAA Love Data Week 2027 · UMD student track</p>
+          <h1>Musical chairs: <span data-fact="title_one_in">1 in 3</span> players changed teams. What did that mean for the Big Ten?</h1>
+          <p class="dek">Women's college basketball reshuffled its rosters faster than ever. At the same time, the Big Ten
+            became the deepest conference in March, and its crowds grew. Here is what 21 seasons of game data show, and where
+            the data needs careful handling.</p>
+          <p class="byline">By Thanishka Pamireddy and Swetha R S · Data: ESPN via SportsDataverse <em>wehoop</em>, 2006–2026</p>
+          <p class="metaline" id="metaline">ncaa_wbb · 2018–2026</p>
+        </div>
+        <figure class="hero-fig">
+          <div class="hero-head">
+            <p class="hero-big"><span id="hero-pct">35.3%</span></p>
+            <p class="hero-sub" id="hero-sub"></p>
+            <div class="seg seg-sm" role="group" aria-label="Season">
+              <button type="button" data-hero="2019" aria-pressed="false">2018-19</button>
+              <button type="button" data-hero="2026" aria-pressed="true">2025-26</button>
+            </div>
+          </div>
+          <div class="chart" id="hero-dots"></div>
+          <figcaption id="hero-cap"></figcaption>
+        </figure>
       </div>
     </div>
 
-    <figure>
-      <div class="legend" aria-hidden="true">
-        <span class="key"><span class="key-dot dii"></span>All D-I</span>
-        <span class="key"><span class="key-dot hollow"></span>Partial box-score coverage</span>
-        <span class="key"><span class="key-dot covid"></span>2021 COVID season</span>
-      </div>
-      <div class="chart" id="chart-reshuffle"></div>
-      <figcaption>
-        Share of returning D-I players on a different team than in their previous season, 2018–2026.
-        Vertical lines mark two NCAA rule changes: the April 2021 one-time transfer exception (first applies to 2021-22)
-        and the April 2024 rule allowing unlimited transfers with immediate eligibility (first applies to 2024-25).
-        Earlier seasons are left out because too few box scores exist (see trap 4 below).
-      </figcaption>
-    </figure>
-    <div class="takeaways"><h3>Key takeaways</h3><ul id="tk-reshuffle"></ul></div>
-    <details class="datatable"><summary>Show the data table</summary><div id="tbl-reshuffle"></div></details>
+    <div class="wrap">
+      <section class="numbers" aria-labelledby="h-numbers">
+        <h2 class="section-h" id="h-numbers">The story in three numbers</h2>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <section aria-labelledby="ov-chapters">
+        <h2 class="section-h" id="ov-chapters">Chapters</h2>
+        <div class="toc" id="ov-cards"></div>
+        <p class="ov-traps"><a href="#traps" class="trapslink">+ 5 traps we found in this data</a></p>
+        <p><a href="#reshuffle" class="btn-primary">Start reading →</a></p>
+        <p class="howto">Scroll through each chapter: the chart stays in place and changes as you read. Hover or tap
+          any chart for exact values and sample sizes; every chart also has a data table. A season is named by the year it
+          ends (2026 = 2025-26). Sources, definitions and filters: <a href="#how">how this was made</a>.</p>
+      </section>
+    </div>
   </section>
 
-  <!-- ============================ PANEL 2 ============================ -->
-  <section class="panel" id="rise" aria-labelledby="h-rise">
-    <p class="panel-num">2 · The Big Ten's moment</p>
-    <h2 id="h-rise">At the same time, the Big Ten became the deepest conference in March</h2>
-    <p class="lede">NCAA tournament wins by Big Ten teams, counting each team's conference <em>at the time of the game</em>.
-      Teams that joined in 2024-25 are stacked separately, so you can see how much of the jump came from long-time members.</p>
-
-    <div class="controls" role="group" aria-label="Measure">
-      <span class="controls-label">Show</span>
-      <div class="seg">
-        <button type="button" data-rise="total" aria-pressed="true">Total wins</button>
-        <button type="button" data-rise="perteam" aria-pressed="false">Wins per tournament team</button>
+  <!-- ============================ 1 RESHUFFLE ============================ -->
+  <section class="tabpanel" id="panel-reshuffle" role="tabpanel" aria-labelledby="tab-reshuffle" tabindex="0" hidden>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="kicker">Chapter 1 · The reshuffle</p>
+        <h2>In seven seasons, changing teams went from rare to routine</h2>
+        <p class="lede">How many Division I players were wearing a different team's jersey than the season before?</p>
+      </header>
+      <div class="scrolly">
+        <figure class="sticky-fig">
+          <div class="fig-top">
+            <div class="legend" aria-hidden="true">
+              <span class="key"><span class="key-line dii"></span>All D-I</span>
+              <span class="key"><span class="key-dot hollow"></span><span class="key-dash"></span>Partial box-score coverage</span>
+              <span class="key"><span class="key-hatch"></span>COVID season</span>
+            </div>
+            <div class="seg seg-sm" role="group" aria-label="Transfer definition">
+              <button type="button" data-def="B" aria-pressed="true">Gap year allowed</button>
+              <button type="button" data-def="A" aria-pressed="false">Next season only</button>
+            </div>
+          </div>
+          <div class="chart fit" id="chart-reshuffle"></div>
+          <figcaption>Share of returning D-I players on a different team than in their previous season. Vertical lines:
+            April 2021 one-time transfer exception (applies from 2021-22); April 2024 rule allowing unlimited transfers with
+            immediate eligibility (applies from 2024-25).</figcaption>
+        </figure>
+        <div class="steps" id="steps-reshuffle"></div>
+      </div>
+      <div class="after">
+        <div class="takeaways"><h3>What we learned</h3><ul id="tk-reshuffle"></ul></div>
+        <p class="meta-cap" id="meta-reshuffle"></p>
+        <details class="datatable"><summary>Show the data table</summary><div id="tbl-reshuffle"></div></details>
+        <div class="pager" data-pager="reshuffle"></div>
       </div>
     </div>
-
-    <figure>
-      <div class="legend" id="legend-rise" aria-hidden="true"></div>
-      <div class="chart" id="chart-rise"></div>
-      <figcaption id="cap-rise"></figcaption>
-    </figure>
-    <div class="takeaways"><h3>Key takeaways</h3><ul id="tk-rise"></ul></div>
-    <details class="datatable"><summary>Show the data table</summary><div id="tbl-rise"></div></details>
   </section>
 
-  <!-- ============================ PANEL 3 ============================ -->
-  <section class="panel" id="twist" aria-labelledby="h-twist">
-    <p class="panel-num">3 · The twist</p>
-    <h2 id="h-twist">The Big Ten's best teams mostly kept their core</h2>
-    <p class="lede">Each dot is one of the <span data-fact="twist_n">18</span> Big Ten teams in 2025-26. Further right means
-      more of the team's points came from <strong>newcomers</strong>: players in their first season after transferring in.
-      Higher means a better win percentage. The grey lines mark the middle (median) team on each axis.</p>
-    <p class="stat-chip" id="chip-twist"></p>
-
-    <figure>
-      <div class="legend" aria-hidden="true">
-        <span class="key"><span class="key-dot b10"></span>Big Ten team</span>
-        <span class="key"><span class="key-dot md"></span>Maryland</span>
+  <!-- ============================ 2 BIG TEN ============================ -->
+  <section class="tabpanel" id="panel-bigten" role="tabpanel" aria-labelledby="tab-bigten" tabindex="0" hidden>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="kicker">Chapter 2 · The Big Ten's moment</p>
+        <h2>At the same time, the Big Ten became the deepest conference in March</h2>
+        <p class="lede">NCAA tournament wins by Big Ten teams, counting each team's conference at the time of the game.</p>
+      </header>
+      <div class="scrolly">
+        <figure class="sticky-fig">
+          <div class="fig-top">
+            <div class="legend" id="legend-rise" aria-hidden="true"></div>
+            <div class="seg seg-sm" role="group" aria-label="Measure">
+              <button type="button" data-rise="total" aria-pressed="true">Total wins</button>
+              <button type="button" data-rise="perteam" aria-pressed="false">Wins per team</button>
+            </div>
+          </div>
+          <div class="chart fit" id="chart-rise"></div>
+          <figcaption id="cap-rise"></figcaption>
+        </figure>
+        <div class="steps" id="steps-bigten"></div>
       </div>
-      <div class="chart" id="chart-twist"></div>
-      <figcaption>"Newcomers" means first-year transfers only. A player who transferred in an earlier season counts as a
-        returning player. Win % covers all games in 2025-26, including the postseason.</figcaption>
-    </figure>
-    <div class="takeaways"><h3>Key takeaways</h3><ul id="tk-twist"></ul></div>
-    <details class="datatable"><summary>Show the data table</summary><div id="tbl-twist"></div></details>
-  </section>
-
-  <!-- ============================ PANEL 4 ============================ -->
-  <section class="panel" id="crowds" aria-labelledby="h-crowds">
-    <p class="panel-num">4 · The crowds</p>
-    <h2 id="h-crowds">Big Ten crowds grew faster than the rest of Division I</h2>
-    <p class="lede">Typical home attendance for the <strong>same set of teams</strong> every season, so a season doesn't look
-      bigger or smaller just because different schools reported their crowds.
-      For each team we take its median home crowd, then the median across teams.</p>
-
-    <figure>
-      <div class="legend" aria-hidden="true">
-        <span class="key"><span class="key-line b10"></span>Big Ten long-time members</span>
-        <span class="key"><span class="key-line dii"></span>Rest of D-I</span>
-        <span class="key"><span class="key-dot hollow"></span>Partial records</span>
-        <span class="key"><span class="key-dot covid"></span>2021 COVID season</span>
+      <div class="after">
+        <div class="takeaways"><h3>What we learned</h3><ul id="tk-rise"></ul></div>
+        <p class="meta-cap" id="meta-bigten"></p>
+        <details class="datatable"><summary>Show the data table</summary><div id="tbl-rise"></div></details>
+        <div class="pager" data-pager="bigten"></div>
       </div>
-      <div class="chart" id="chart-crowds"></div>
-      <figcaption id="cap-crowds"></figcaption>
-    </figure>
-
-    <h3 class="sub">Two Big Ten callouts</h3>
-    <div class="callouts">
-      <figure class="callout"><div class="chart" id="chart-iowa"></div><figcaption id="cap-iowa"></figcaption></figure>
-      <figure class="callout"><div class="chart" id="chart-maryland"></div><figcaption id="cap-maryland"></figcaption></figure>
     </div>
-    <div class="takeaways"><h3>Key takeaways</h3><ul id="tk-crowds"></ul></div>
-    <details class="datatable"><summary>Show the data table</summary><div id="tbl-crowds"></div></details>
   </section>
 
-  <!-- ============================ PANEL 5 ============================ -->
-  <section class="panel" id="care" aria-labelledby="h-care">
-    <p class="panel-num">5 · Handle with care</p>
-    <h2 id="h-care">5 traps in this data</h2>
-    <p class="lede">Each number on this page could have come out very differently. Flip each card between the
-      <strong>naive</strong> answer (what you get from the raw files) and the <strong>careful</strong> one (what we used).</p>
-    <div class="traps" id="traps"></div>
+  <!-- ============================ 3 TWIST ============================ -->
+  <section class="tabpanel" id="panel-twist" role="tabpanel" aria-labelledby="tab-twist" tabindex="0" hidden>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="kicker">Chapter 3 · The twist</p>
+        <h2>The Big Ten's best teams mostly kept their core</h2>
+        <p class="lede">Each dot is one of the <span data-fact="twist_n">18</span> Big Ten teams in 2025-26: how much of its
+          scoring came from <strong>newcomers</strong> (players in their first season after transferring in), and how often it won.</p>
+      </header>
+      <div class="scrolly">
+        <figure class="sticky-fig">
+          <div class="fig-top">
+            <div class="legend" aria-hidden="true">
+              <span class="key"><span class="key-dot b10"></span>Big Ten team</span>
+              <span class="key"><span class="key-dot md"></span>Maryland</span>
+              <span class="key"><span class="key-line med"></span>Median team</span>
+            </div>
+            <p class="stat-chip" id="chip-twist"></p>
+          </div>
+          <div class="chart fit" id="chart-twist"></div>
+          <figcaption>"Newcomers" = first-year transfers only; earlier transfers count as returning players. Win % covers
+            all 2025-26 games, including the postseason.</figcaption>
+        </figure>
+        <div class="steps" id="steps-twist"></div>
+      </div>
+      <div class="after">
+        <div class="takeaways"><h3>What we learned</h3><ul id="tk-twist"></ul></div>
+        <p class="meta-cap" id="meta-twist"></p>
+        <details class="datatable"><summary>Show the data table</summary><div id="tbl-twist"></div></details>
+        <div class="pager" data-pager="twist"></div>
+      </div>
+    </div>
   </section>
 
+  <!-- ============================ 4 CROWDS ============================ -->
+  <section class="tabpanel" id="panel-crowds" role="tabpanel" aria-labelledby="tab-crowds" tabindex="0" hidden>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="kicker">Chapter 4 · The crowds</p>
+        <h2>Big Ten crowds grew faster than the rest of Division I</h2>
+        <p class="lede">Typical home attendance for the <strong>same set of teams</strong> every season, so a season doesn't
+          look bigger or smaller just because different schools reported their crowds.</p>
+      </header>
+      <div class="scrolly">
+        <figure class="sticky-fig">
+          <div class="fig-top">
+            <div class="legend" aria-hidden="true">
+              <span class="key"><span class="key-line b10"></span>Big Ten long-time members</span>
+              <span class="key"><span class="key-line dii"></span>Rest of D-I</span>
+              <span class="key"><span class="key-dot hollow b10h"></span><span class="key-dash b10"></span>Partial records</span>
+              <span class="key"><span class="key-hatch"></span>COVID season</span>
+            </div>
+          </div>
+          <div class="chart fit" id="chart-crowds"></div>
+          <figcaption id="cap-crowds"></figcaption>
+        </figure>
+        <div class="steps" id="steps-crowds"></div>
+      </div>
+      <div class="after">
+        <h3 class="sub">Two Big Ten arenas</h3>
+        <div class="callouts">
+          <figure class="card callout"><div class="chart" id="chart-iowa"></div><figcaption id="cap-iowa"></figcaption></figure>
+          <figure class="card callout"><div class="chart" id="chart-maryland"></div><figcaption id="cap-maryland"></figcaption></figure>
+        </div>
+        <div class="takeaways"><h3>What we learned</h3><ul id="tk-crowds"></ul></div>
+        <p class="meta-cap" id="meta-crowds"></p>
+        <details class="datatable"><summary>Show the data table</summary><div id="tbl-crowds"></div></details>
+        <div class="pager" data-pager="crowds"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 5 TRAPS ============================ -->
+  <section class="tabpanel" id="panel-traps" role="tabpanel" aria-labelledby="tab-traps" tabindex="0" hidden>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="kicker">Chapter 5 · Handle with care</p>
+        <h2>Five traps in this data</h2>
+        <p class="lede">Each number on this site could have come out very differently. Every card puts the
+          <strong>naive</strong> answer (what the raw files give you) next to the <strong>careful</strong> one (what we used).
+          Flip a card to read why.</p>
+      </header>
+      <div class="traps" id="traps"></div>
+      <div class="pager" data-pager="traps"></div>
+    </div>
+  </section>
+
+  <!-- ============================ HOW ============================ -->
+  <section class="tabpanel colophon" id="panel-how" role="region" aria-labelledby="h-how" tabindex="0" hidden>
+    <div class="wrap narrow">
+      <header class="ch-head">
+        <p class="kicker">Methods</p>
+        <h2 id="h-how">How this was made</h2>
+      </header>
+      <dl>
+        <dt>Data</dt>
+        <dd>NCAA Division I women's basketball from ESPN, collected and published by the SportsDataverse
+          <a href="https://wehoop.sportsdataverse.org/">wehoop</a> project and provided for BTAA Love Data Week 2027.
+          Seasons 2006–2026: <span data-fact="foot_games">114,705</span> games, team and player box scores, play-by-play,
+          teams and the final 2025-26 polls.</dd>
+        <dt>Citation</dt>
+        <dd>Gilani, S. &amp; Hutchinson, G. <em>wehoop: Access Women's Basketball Play by Play Data</em> (R package).
+          SportsDataverse. https://wehoop.sportsdataverse.org. Underlying data © ESPN.</dd>
+        <dt>Key definitions</dt>
+        <dd><strong>Big Ten</strong> = a team's conference at the time of each game (not today's membership).
+          <strong>Long-time members</strong> = Big Ten teams before 2024-25; <strong>newcomers (conference)</strong> = UCLA, USC,
+          Oregon and Washington, which joined in 2024-25.
+          <strong>Returning player</strong> = a D-I player who played in a season and in one of the two seasons before it.
+          <strong>Transfer</strong> = the player's main team (most games played) differs from their previous season's.
+          <strong>Newcomer (player)</strong> = a player in their first season on a new team.</dd>
+        <dt>Filters</dt>
+        <dd>Only completed games (forfeits, postponements and cancellations removed). Attendance of 0 means "not recorded".
+          One impossible crowd (<span data-fact="typo_value">111,368</span>) removed. Transfers count D-I teams only, on teams
+          with complete box scores (≥ 90% of games). Every choice, with the rows it affects, is listed in the
+          <a data-link="decisions" href="#">decisions log</a>.</dd>
+        <dt>Code</dt>
+        <dd>All analysis is reproducible from the Python scripts in <a data-link="repo" href="#">the GitHub repository</a>
+          (<code>src/01</code>–<code>07</code>). The raw data files are never modified.</dd>
+        <dt>Language</dt>
+        <dd>This site describes what happened at the same time. It does not claim that transfers, conference moves or
+          crowds caused one another.</dd>
+        <dt>AI use</dt>
+        <dd>Analysis and code were developed with help from Claude (Anthropic); all numbers were checked by the authors.</dd>
+        <dt>Credits</dt>
+        <dd>Made by Thanishka Pamireddy and Swetha R S, University of Maryland (UMD student track). Charts built with
+          <a href="https://d3js.org/">D3</a>.</dd>
+      </dl>
+      <div class="pager" data-pager="how"></div>
+    </div>
+  </section>
 </main>
 
-<footer class="colophon" id="how">
-  <h2>How this was made</h2>
-  <dl>
-    <dt>Data</dt>
-    <dd>NCAA Division I women's basketball from ESPN, collected and published by the SportsDataverse
-      <a href="https://wehoop.sportsdataverse.org/">wehoop</a> project and provided for BTAA Love Data Week 2027.
-      Seasons 2006–2026: <span data-fact="foot_games">114,705</span> games, team and player box scores, play-by-play,
-      teams and the final 2025-26 polls.</dd>
-    <dt>Citation</dt>
-    <dd>Gilani, S. &amp; Hutchinson, G. <em>wehoop: Access Women's Basketball Play by Play Data</em> (R package).
-      SportsDataverse. https://wehoop.sportsdataverse.org. Underlying data © ESPN.</dd>
-    <dt>Key definitions</dt>
-    <dd><strong>Big Ten</strong> = a team's conference at the time of each game (not today's membership).
-      <strong>Long-time members</strong> = Big Ten teams before 2024-25; <strong>newcomers (conference)</strong> = UCLA, USC,
-      Oregon and Washington, which joined in 2024-25.
-      <strong>Returning player</strong> = a D-I player who played in a season and in one of the two seasons before it.
-      <strong>Transfer</strong> = the player's main team (most games played) differs from their previous season's.
-      <strong>Newcomer (player)</strong> = a player in their first season on a new team.</dd>
-    <dt>Filters</dt>
-    <dd>Only completed games (forfeits, postponements and cancellations removed). Attendance of 0 means "not recorded".
-      One impossible crowd (<span data-fact="typo_value">111,368</span>) removed. Transfers count D-I teams only, on teams with complete box scores
-      (≥ 90% of games). Every choice, with the rows it affects, is listed in the
-      <a data-link="decisions" href="#">decisions log</a>.</dd>
-    <dt>Code</dt>
-    <dd>All analysis is reproducible from the Python scripts in <a data-link="repo" href="#">the GitHub repository</a>
-      (<code>src/01</code>–<code>06</code>). The raw data files are never modified.</dd>
-    <dt>Language</dt>
-    <dd>This page describes what happened at the same time. It does not claim that transfers, conference moves or
-      crowds caused one another.</dd>
-    <dt>AI use</dt>
-    <dd>Analysis and code were developed with help from Claude (Anthropic); all numbers were checked by the authors.</dd>
-    <dt>Credits</dt>
-    <dd>Made by Thanishka Pamireddy and Swetha R S, University of Maryland (UMD student track). Charts built with
-      <a href="https://d3js.org/">D3</a>.</dd>
-  </dl>
-</footer>
-
 <div id="tooltip" class="tooltip" role="status" aria-live="polite" hidden></div>
-<noscript><p class="noscript">The charts on this page need JavaScript. The underlying tables are in the project repository.</p></noscript>
+<noscript><p class="noscript">The charts on this site need JavaScript. The underlying tables are in the project repository.</p></noscript>
 </body>
 </html>
