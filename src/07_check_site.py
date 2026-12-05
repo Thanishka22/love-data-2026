@@ -122,6 +122,44 @@ expect("trap5 MSU careful mean", f0(v("typo", "Michigan State 2019 mean home att
 cov = pd.read_csv(T / "coverage_by_season.csv")
 expect("total games", f0(cov["games (all)"].sum()))
 
+
+# ---------------------------------------------------------------------------------------------
+# Static text written directly into docs/index.html (read before any JavaScript runs)
+raw = Path(__file__).resolve().parents[1] / "docs" / "index.html"
+raw_txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", raw.read_text())))
+
+
+def expect_raw(label, text):
+    checks.append(("[static HTML] " + label, text, text in raw_txt))
+
+
+r26, r19 = p2.loc[2026], p2.loc[2019]
+expect_raw("hero big number", f"{_r(r26.B_cov_rate, 0)}%")
+expect_raw("hero label", f"(8% in 2018-19)" if f"{_r(r19.B_cov_rate, 0)}" == "8" else f"({_r(r19.B_cov_rate, 0)}% in 2018-19)")
+expect_raw("exact value", f"35.3% (1,092 of n = 3,094" if (f1(r26.B_cov_rate), f0(r26.B_cov_moved), f0(r26.B_cov_returning)) == ("35.3", "1,092", "3,094")
+           else f"{f1(r26.B_cov_rate)}% ({f0(r26.B_cov_moved)} of n = {f0(r26.B_cov_returning)}")
+expect_raw("tile exact", f"exactly {f1(r26.B_cov_rate)}% · n = {f0(r26.B_cov_returning)}")
+expect_raw("2019 rate", f"{f1(r19.B_cov_rate)}% in 2018-19")
+expect_raw("Big Ten 2026 wins", f"won {int(sp.loc[2026, 'big_ten_total_wins'])} NCAA tournament games in 2026")
+expect_raw("bids", f"n = {int(c26.loc['Big Ten', 'tourney_teams'])} Big Ten teams in the 2026 field")
+expect_raw("SEC/ACC", f"SEC {int(c26.loc['SEC', 'wins'])}, ACC {int(c26.loc['ACC', 'wins'])}")
+expect_raw("average", f"average of {f1(sp.loc[:2019, 'big_ten_total_wins'].mean())} a year")
+expect_raw("long-time/newcomer split", f"Long-time members won {int(sp.loc[2026, 'wins__members before 2024-25'])} and the 2024-25 newcomers {int(sp.loc[2026, 'wins__2024-25 newcomers'])}")
+expect_raw("toc split", f"{int(sp.loc[2026, 'wins__members before 2024-25'])} by long-time members, {int(sp.loc[2026, 'wins__2024-25 newcomers'])} by newcomers")
+expect_raw("per team", f"won {f2(c26.loc['Big Ten', 'wins_per_team'])}, behind the Big East ({f2(c26.loc['Big East', 'wins_per_team'])}) and SEC ({f2(c26.loc['SEC', 'wins_per_team'])})")
+expect_raw("r and p", f"r = {f2(r.pearson_r).replace('-', '−')}, p ≈ {f2(r.perm_p)}")
+expect_raw("UCLA", f"{f1(ucla.transfer_pts_share)}% of its points from newcomers and went {int(ucla.W)}–{int(ucla.G - ucla.W)}")
+expect_raw("Maryland", f"Maryland got {f1(md.transfer_pts_share)}% and went {int(md.W)}–{int(md.G - md.W)}")
+expect_raw("crowds Big Ten", f"from {f0(b[2020])} (2019-20) to {f0(b[2026])} (2025-26), {sgn(100 * (b[2026] / b[2020] - 1))}")
+expect_raw("crowds rest", f"from {f0(rest[2020])} to {f0(rest[2026])}, {sgn(100 * (rest[2026] / rest[2020] - 1))}")
+expect_raw("tile crowds", f"{sgn(100 * (b[2026] / b[2020] - 1))} vs {sgn(100 * (rest[2026] / rest[2020] - 1))}")
+expect_raw("Iowa", f"Iowa drew {f0(io.loc[2026, 'median_home_attendance'])} a game ({f1(100 * io.loc[2026, 'median_home_attendance'] / io.last_listed_capacity.iloc[0])}%")
+expect_raw("Maryland crowd", f"Maryland drew {f0(mdc.loc[2026, 'median_home_attendance'])}")
+expect_raw("trap 1", f"a fake {sgn(v('attendance_drop', 'pct change 2019->2020', 'naive'))} attendance drop (really {sgn(v('attendance_drop', 'pct change 2019->2020', 'careful'))})")
+expect_raw("trap 2", f"{f0(v('conference_today', 'Big Ten NCAA tournament wins 2006-2024', 'naive'))} vs {f0(v('conference_today', 'Big Ten NCAA tournament wins 2006-2024', 'careful'))}")
+expect_raw("trap 3", f"({f1(v('sit_out', 'transfer rate 2019 (%)', 'naive'))}% vs {f1(v('sit_out', 'transfer rate 2019 (%)', 'careful'))}%)")
+expect_raw("trap 5", f"{f0(v('typo', 'largest recorded crowd 2006-2026', 'naive'))}-fan typo")
+
 bad = [c for c in checks if not c[2]]
 for label, text, ok in checks:
     if not ok:

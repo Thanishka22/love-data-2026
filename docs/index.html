@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <noscript><style>.tabpanel[hidden] { display: block !important; } .tabs, .onepage-toggle, .seg, .pager { display: none !important; }</style></noscript>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -35,6 +36,11 @@
 </header>
 
 <main id="tabpanels">
+  <noscript>
+    <div class="wrap"><p class="noscript-note"><strong>The charts on this site need JavaScript.</strong> Without it you can still
+      read every chapter below: each one starts with an "In short" summary that carries its key numbers. All underlying
+      tables are in the GitHub repository (outputs/tables/).</p></div>
+  </noscript>
 
   <!-- ============================ OVERVIEW ============================ -->
   <section class="tabpanel overview" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
@@ -51,15 +57,16 @@
         </div>
         <figure class="hero-fig">
           <div class="hero-head">
-            <p class="hero-big"><span id="hero-pct">35.3%</span></p>
-            <p class="hero-sub" id="hero-sub"></p>
+            <p class="hero-big" id="hero-big" title="Exactly 35.3%: 1,092 of 3,094 returning players"><span id="hero-pct">35%</span></p>
+            <p class="hero-sub" id="hero-sub">of returning D-I players were on a new team in 2025-26 (8% in 2018-19)</p>
             <div class="seg seg-sm" role="group" aria-label="Season">
               <button type="button" data-hero="2019" aria-pressed="false">2018-19</button>
               <button type="button" data-hero="2026" aria-pressed="true">2025-26</button>
             </div>
           </div>
           <div class="chart" id="hero-dots"></div>
-          <figcaption id="hero-cap"></figcaption>
+          <figcaption id="hero-cap">Each dot ≈ 10 returning D-I players. Filled dots changed teams, counting players who sat
+            out a year. Exact value: 35.3% (1,092 of n = 3,094 returning players in 2025-26).</figcaption>
         </figure>
       </div>
     </div>
@@ -67,16 +74,46 @@
     <div class="wrap">
       <section class="numbers" aria-labelledby="h-numbers">
         <h2 class="section-h" id="h-numbers">The story in three numbers</h2>
-        <div class="tiles" id="tiles"></div>
+        <div class="tiles" id="tiles">
+          <div class="tile" title="Exactly 35.3%: 1,092 of 3,094 returning players">
+            <div class="num">35%</div>
+            <p class="lab">of returning D-I players were on a new team in 2025-26, up from 8% in 2018-19.</p>
+            <p class="n">exactly 35.3% · n = 3,094 returning players · 2025-26</p>
+          </div>
+          <div class="tile">
+            <div class="num">20</div>
+            <p class="lab">NCAA tournament wins for the Big Ten in 2026, the most of any conference.</p>
+            <p class="n">n = 12 Big Ten teams in the 2026 field</p>
+          </div>
+          <div class="tile">
+            <div class="num">+17%<small>vs +7%</small></div>
+            <p class="lab">growth in typical Big Ten home crowds, 2019-20 → 2025-26, against +7% for the rest of D-I.</p>
+            <p class="n">n = 14 Big Ten + 328 other home teams</p>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="ov-chapters">
         <h2 class="section-h" id="ov-chapters">Chapters</h2>
-        <div class="toc" id="ov-cards"></div>
+        <div class="toc" id="ov-cards">
+          <a class="toc-row" href="#reshuffle"><span class="toc-n">01</span>
+            <div><p class="toc-t">The reshuffle</p><p class="toc-one">8.3% → 35.3% of returning players on a new team, 2018-19 to 2025-26.</p><span class="toc-go">Read chapter →</span></div>
+            <div class="chart" id="ov-reshuffle" aria-hidden="true"></div></a>
+          <a class="toc-row" href="#bigten"><span class="toc-n">02</span>
+            <div><p class="toc-t">The Big Ten's moment</p><p class="toc-one">20 NCAA tournament wins in 2026: 11 by long-time members, 9 by newcomers.</p><span class="toc-go">Read chapter →</span></div>
+            <div class="chart" id="ov-bigten" aria-hidden="true"></div></a>
+          <a class="toc-row" href="#twist"><span class="toc-n">03</span>
+            <div><p class="toc-t">The twist</p><p class="toc-one">More newcomers, fewer wins? A weak pattern (r = −0.45, n = 18).</p><span class="toc-go">Read chapter →</span></div>
+            <div class="chart" id="ov-twist" aria-hidden="true"></div></a>
+          <a class="toc-row" href="#crowds"><span class="toc-n">04</span>
+            <div><p class="toc-t">The crowds</p><p class="toc-one">Same teams: Big Ten 3,625 → 4,242; rest of D-I 717 → 767.</p><span class="toc-go">Read chapter →</span></div>
+            <div class="chart" id="ov-crowds" aria-hidden="true"></div></a>
+        </div>
         <p class="ov-traps"><a href="#traps" class="trapslink">+ 5 traps we found in this data</a></p>
         <p><a href="#reshuffle" class="btn-primary">Start reading →</a></p>
-        <p class="howto">Scroll through each chapter: the chart stays in place and changes as you read. Hover or tap
-          any chart for exact values and sample sizes; every chart also has a data table. A season is named by the year it
+        <p class="howto">How to read: on screens 768 px and wider, each chapter's chart stays pinned beside the text and
+          highlights what each paragraph describes as you scroll. On phones, the chart comes first and the text follows
+          below it. Hover or tap any chart for exact values and sample sizes; every chart also has a data table. A season is named by the year it
           ends (2026 = 2025-26). Sources, definitions and filters: <a href="#how">how this was made</a>.</p>
       </section>
     </div>
@@ -89,6 +126,10 @@
         <p class="kicker">Chapter 1 · The reshuffle</p>
         <h2>In seven seasons, changing teams went from rare to routine</h2>
         <p class="lede">How many Division I players were wearing a different team's jersey than the season before?</p>
+        <p class="summary"><strong>In short:</strong> 35.3% of returning D-I players (1,092 of 3,094) were on a new team in
+          2025-26, up from 8.3% in 2018-19.</p>
+        <p class="why2018">Charts start at 2018 although the data covers 2006–2026: earlier seasons have incomplete box
+          scores (see <a href="#traps">Traps</a>).</p>
       </header>
       <div class="scrolly">
         <figure class="sticky-fig">
@@ -126,6 +167,10 @@
         <p class="kicker">Chapter 2 · The Big Ten's moment</p>
         <h2>At the same time, the Big Ten became the deepest conference in March</h2>
         <p class="lede">NCAA tournament wins by Big Ten teams, counting each team's conference at the time of the game.</p>
+        <p class="summary"><strong>In short:</strong> the Big Ten won 20 NCAA tournament games in 2026, the most of any
+          conference (SEC 19, ACC 15), up from an average of 5.1 a year in 2006–2019. Long-time members won 11 and the
+          2024-25 newcomers 9. Per tournament team it won 1.67, behind the Big East (2.00) and SEC (1.90): the deepest
+          conference, not the best.</p>
       </header>
       <div class="scrolly">
         <figure class="sticky-fig">
@@ -158,6 +203,9 @@
         <h2>The Big Ten's best teams mostly kept their core</h2>
         <p class="lede">Each dot is one of the <span data-fact="twist_n">18</span> Big Ten teams in 2025-26: how much of its
           scoring came from <strong>newcomers</strong> (players in their first season after transferring in), and how often it won.</p>
+        <p class="summary"><strong>In short:</strong> among the 18 Big Ten teams in 2025-26, teams that got more of their
+          points from first-year transfers tended to win less, but the pattern is weak (r = −0.45, p ≈ 0.06). Champion UCLA
+          got 25.3% of its points from newcomers and went 37–1; Maryland got 36.8% and went 24–9.</p>
       </header>
       <div class="scrolly">
         <figure class="sticky-fig">
@@ -192,6 +240,9 @@
         <h2>Big Ten crowds grew faster than the rest of Division I</h2>
         <p class="lede">Typical home attendance for the <strong>same set of teams</strong> every season, so a season doesn't
           look bigger or smaller just because different schools reported their crowds.</p>
+        <p class="summary"><strong>In short:</strong> for the same 346 home teams, the 14 long-time Big Ten members'
+          typical crowd grew from 3,625 (2019-20) to 4,242 (2025-26), +17%, while the rest of D-I went from 717 to 767,
+          +7%. Iowa drew 14,998 a game (99.6% of its listed capacity); Maryland drew 6,600.</p>
       </header>
       <div class="scrolly">
         <figure class="sticky-fig">
@@ -231,6 +282,9 @@
         <p class="lede">Each number on this site could have come out very differently. Every card puts the
           <strong>naive</strong> answer (what the raw files give you) next to the <strong>careful</strong> one (what we used).
           Flip a card to read why.</p>
+        <p class="summary"><strong>In short:</strong> five places where the raw data misleads: a fake −66% attendance
+          drop (really +4%), 193 vs 113 Big Ten tournament wins depending on how conference membership is counted,
+          transfers hidden by the sit-out rule (3.0% vs 8.3%), seasons with too few box scores, and a 111,368-fan typo.</p>
       </header>
       <div class="traps" id="traps"></div>
       <div class="pager" data-pager="traps"></div>
