@@ -99,15 +99,18 @@ h3.sub { margin: 40px 0 14px; font-family: var(--serif-d); font-size: 24px; font
 .fig-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 8px; }
 .sticky-fig figcaption { font: 13.5px/1.45 var(--sans); color: var(--ink-2); margin-top: 6px; }
 
-@media (max-width: 900px) {
+/* pinned charts stay inside their own chapter (also in "Read as one page" mode) */
+.scrolly { position: relative; isolation: isolate; }
+.sticky-fig { max-height: calc(100vh - var(--tb) - 24px); }
+
+/* under 768px: no pinning, chart first, then the text */
+@media (max-width: 767px) {
   .scrolly { display: block; margin-top: 16px; }
-  .sticky-fig { position: sticky; top: calc(var(--tb) + 6px); z-index: 5; padding: 10px 10px 6px; border-radius: 12px; }
-  .chart.fit { height: 44vh; min-height: 260px; }
-  .sticky-fig figcaption { display: none; }
-  .steps { padding: 8vh 0 30vh; position: relative; z-index: 6; }
-  .step { min-height: 70vh; align-items: flex-end; }
-  .step-card { opacity: .96; font-size: 17px; box-shadow: 0 6px 18px rgba(26, 26, 26, .10); }
-  .step.active .step-card { transform: none; }
+  .sticky-fig { position: static; max-height: none; padding: 12px 12px 8px; border-radius: 12px; }
+  .chart.fit { height: 340px; }
+  .steps { padding: 8px 0 0; }
+  .step { min-height: 0; display: block; margin: 12px 0 0; }
+  .step-card, .step.active .step-card { opacity: 1; transform: none; border-left-color: var(--b10); box-shadow: none; font-size: 17px; }
 }
 
 .after { max-width: 860px; }
@@ -353,3 +356,9 @@ svg.enter .ln:not(.dashed):not(.ghost) { stroke-dasharray: 1; stroke-dashoffset:
   .onepage-toggle { font-size: 11.5px; padding: 7px 10px; }
   .eyebrow { font-size: 11.5px; }
 }
+
+/* plain-language summaries written in the HTML */
+.summary { font-size: 18px; margin: 14px 0 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--rule);
+  border-left: 3px solid var(--b10); border-radius: 10px; max-width: 760px; }
+.why2018 { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: 10px 0 0; }
+.noscript-note { font: 16px/1.5 var(--sans); background: #FFF6E0; border: 1px solid #E8D29A; border-radius: 10px; padding: 12px 16px; margin: 20px 0 0; }

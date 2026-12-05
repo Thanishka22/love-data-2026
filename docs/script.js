@@ -125,23 +125,31 @@ function applyStep(ch) {
   if (S.onStep) S.onStep(S.i);
   stepify(document.getElementById(S.nodeId), S.steps[S.i].focus, S.i);
 }
-function setupScrolly(ch, nodeId, steps, onStep) {
-  STORY[ch] = { i: 0, nodeId, steps, onStep };
+const stacked = () => matchMedia("(max-width: 767px)").matches;
+function setupScrolly(ch, nodeId, steps, onStep, rest = steps.length - 1) {
+  STORY[ch] = { i: stacked() ? rest : 0, nodeId, steps, onStep, rest };
   const box = document.getElementById("steps-" + ch);
-  box.replaceChildren(...steps.map((st, i) => el("div", { class: "step" + (i ? "" : " active"), "data-i": i },
+  box.replaceChildren(...steps.map((st, i) => el("div", { class: "step" + (i === STORY[ch].i ? " active" : ""), "data-i": i },
     el("div", { class: "step-card" }, ...(st.num ? [el("span", { class: "num" }, st.num)] : []), el("p", {}, ...st.parts)))));
-  const mobile = matchMedia("(max-width: 900px)").matches;
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
+    if (!e.isIntersecting || stacked()) return;
     const i = +e.target.dataset.i;
     if (STORY[ch].i === i) return;
     STORY[ch].i = i;
     box.querySelectorAll(".step").forEach((n) => n.classList.toggle("active", +n.dataset.i === i));
     applyStep(ch);
-  }), { rootMargin: mobile ? "-70% 0px -22% 0px" : "-48% 0px -48% 0px" });
+  }), { rootMargin: "-48% 0px -48% 0px" });
   box.querySelectorAll(".step").forEach((n) => io.observe(n));
   applyStep(ch);
 }
+/* crossing the 768px line: stacked layout shows each chart's complete state */
+matchMedia("(max-width: 767px)").addEventListener("change", (e) => {
+  Object.entries(STORY).forEach(([ch, S]) => {
+    S.i = e.matches ? S.rest : 0;
+    document.querySelectorAll(`#steps-${ch} .step`).forEach((n) => n.classList.toggle("active", +n.dataset.i === S.i));
+    applyStep(ch);
+  });
+});
 
 /* ---------------------------------------------------------------- tooltip */
 const tipNode = () => document.getElementById("tooltip");
@@ -916,14 +924,15 @@ function overview() {
   document.getElementById("metaline").textContent =
     `ncaa_wbb · ${R[0].season}–${last.season} · n = ${f0(last.B.n)} returning players`;
 
-  const tile = (num, small, n, lab) => {
+  const tile = (num, small, n, lab, exact) => {
     const numEl = el("div", { class: "num" }, el("span", { "data-final": num, "aria-hidden": "true" }, num), el("span", { class: "sr" }, num));
     if (small) numEl.append(el("small", {}, small));
-    return el("div", { class: "tile" }, numEl, el("p", { class: "lab" }, lab), el("p", { class: "n" }, n));
+    return el("div", { class: "tile", ...(exact ? { title: exact } : {}) }, numEl, el("p", { class: "lab" }, lab), el("p", { class: "n" }, n));
   };
   document.getElementById("tiles").replaceChildren(
-    tile(`${f0(last.B.rate)}%`, "", `n = ${f0(last.B.n)} returning players · ${sLab(last.season)}`,
-      `of returning D-I players were on a new team in ${sLab(last.season)}, up from ${f0(r19.B.rate)}% in ${sLab(2019)}.`),
+    tile(`${f0(last.B.rate)}%`, "", `exactly ${pct(last.B.rate)} · n = ${f0(last.B.n)} returning players · ${sLab(last.season)}`,
+      `of returning D-I players were on a new team in ${sLab(last.season)}, up from ${f0(r19.B.rate)}% in ${sLab(2019)}.`,
+      `Exactly ${pct(last.B.rate)}: ${f0(last.B.moved)} of ${f0(last.B.n)} returning players`),
     tile(String(big.wins), "", `n = ${big.teams} Big Ten teams in the 2026 field`,
       `NCAA tournament wins for the Big Ten in 2026${mostWins ? ", the most of any conference" : ""}.`),
     tile(signedPct(bChg), `vs ${signedPct(rChg)}`, `n = ${b26.teams} Big Ten + ${r26.teams} other home teams`,
@@ -938,15 +947,7 @@ function overview() {
     { tab: "twist", n: 3, ttl: "The twist", one: `More newcomers, fewer wins? A weak pattern (r = ${minus(f2(Tw.r))}, n = ${Tw.n}).`, draw: miniTwist },
     { tab: "crowds", n: 4, ttl: "The crowds", one: `Same teams: Big Ten ${f0(b20.median)} → ${f0(b26.median)}; rest of D-I ${f0(r20.median)} → ${f0(r26.median)}.`, draw: miniCrowds },
   ];
-  const wrap = document.getElementById("ov-cards");
-  cards.forEach((c) => {
-    const chart = el("div", { class: "chart", id: "ov-" + c.tab });
-    wrap.append(el("a", { class: "toc-row", href: "#" + c.tab },
-      el("span", { class: "toc-n" }, String(c.n).padStart(2, "0")),
-      el("div", {}, el("p", { class: "toc-t" }, c.ttl), el("p", { class: "toc-one" }, c.one), el("span", { class: "toc-go" }, "Read chapter →")),
-      chart));
-    responsive(chart.id, c.draw);
-  });
+  cards.forEach((c) => responsive("ov-" + c.tab, c.draw));
 
   function frame(node, w, label) {
     const h = 112;
@@ -1048,11 +1049,15 @@ function heroDots(R) {
   const rank = new Map(order.map((v, i) => [v, i]));
 
   function caption() {
-    const p = pick[state.hero];
-    document.getElementById("hero-pct").textContent = pct(p.B.rate);
-    document.getElementById("hero-sub").textContent = `of returning D-I players were on a new team in ${sLab(p.season)}`;
+    const p = pick[state.hero], o = pick[state.hero === 2026 ? 2019 : 2026];
+    const exact = `${pct(p.B.rate)}: ${f0(p.B.moved)} of ${f0(p.B.n)} returning players`;
+    document.getElementById("hero-pct").textContent = `${f0(p.B.rate)}%`;
+    document.getElementById("hero-big").title = "Exactly " + exact;
+    document.getElementById("hero-sub").textContent =
+      `of returning D-I players were on a new team in ${sLab(p.season)} (${f0(o.B.rate)}% in ${sLab(o.season)})`;
     document.getElementById("hero-cap").textContent =
-      `Each dot ≈ ${PER} returning D-I players (${f0(p.B.n)} in ${sLab(p.season)}). Filled dots changed teams (${f0(p.B.moved)}), counting players who sat out a year.`;
+      `Each dot ≈ ${PER} returning D-I players. Filled dots changed teams, counting players who sat out a year. ` +
+      `Exact value: ${pct(p.B.rate)} (${f0(p.B.moved)} of n = ${f0(p.B.n)} returning players in ${sLab(p.season)}).`;
   }
   function draw(node, w) {
     const p = pick[state.hero];
@@ -1114,7 +1119,7 @@ function stories() {
       parts: [`2026: `, b(`${big.wins} wins, the most of any conference`), ` (${others.slice(0, 2).map((d) => `${d.conf} ${d.wins}`).join(", ")}). Long-time members won ${by(2026).longtime}, and ${T.winner_short} won the title, ${T.winner_pts}–${T.loser_pts} over ${T.loser_short}.`] },
     { num: `${f2(big.wpt)} per team`, focus: null,
       parts: [`Deepest, not best: the Big Ten had ${big.teams} teams in the 2026 field, but won `, b(`${f2(big.wpt)} games per team`), `, behind ${better.map((d) => `${d.conf} (${f2(d.wpt)})`).join(" and ")}. Per team it rose from ${f2(eB("2006-2019").wpt)} (2006–19) to ${f2(eB("2023-2026").wpt)} (2023–26).`] },
-  ], (i) => setRiseView(i === 4 ? "perteam" : "total"));
+  ], (i) => { if (!stacked()) setRiseView(i === 4 ? "perteam" : "total"); }, 3);
 
   const Tw = D.twist, mx = Tw.median_x, my = Tw.median_y;
   const zone = (d) => (d.x > mx ? "Reloaded" : "Homegrown") + " & " + (d.y > my ? "rolling" : "rebuilding");
