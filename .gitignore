@@ -1,0 +1,6 @@
+# Raw data is large (play_by_play.csv alone is 7.4 GB; GitHub's file limit is 100 MB). Keep it local.
+data/raw/
+.venv/
+__pycache__/
+.DS_Store
+*.ipynb_checkpoints

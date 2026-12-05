@@ -1,0 +1,67 @@
+game_box rows 1,686,837 -> final games 1,686,735 -> played (min>0, not DNP) 1,181,384
+        team_games  top_scorer_share  players_used  top_fga_share  games_30plus  games_40plus  player_games  per_1000_30plus
+season                                                                                                                      
+2014          3440              29.5           9.9           25.7           192            14         33886              5.7
+2015          3155              29.0           9.9           25.2           116             6         31390              3.7
+2016          3560              29.5           9.9           25.5           149            11         35227              4.2
+2017         10481              29.3          10.0           25.3           408            26        105070              3.9
+2018         10544              29.5           9.9           25.3           463            24        104100              4.4
+2019         10716              29.3           9.9           25.3           451            24        106239              4.2
+2020         10859              28.9          10.0           24.9           353            19        108249              3.3
+2021          7641              29.0           9.9           25.2           322            14         75931              4.2
+2022         11020              28.9          10.1           24.9           392            22        111317              3.5
+2023         11627              28.8          10.0           24.9           409            25        116741              3.5
+2024         11796              28.9          10.0           25.0           491            22        117780              4.2
+2025         11260              28.6          10.1           24.8           382            24        113967              3.4
+2026         12058              28.7          10.1           24.6           429            29        121487              3.5
+
+Top 12 scoring seasons 2017-2026 (min 20 games in data):
+ season                name                          team  G    PTS  PPG
+   2017         Kelsey Plum            Washington Huskies 35 1109.0 31.7
+   2024       Caitlin Clark                 Iowa Hawkeyes 39 1234.0 31.6
+   2023      Maddy Siegrist            Villanova Wildcats 37 1081.0 29.2
+   2019     Megan Gustafson                 Iowa Hawkeyes 36 1001.0 27.8
+   2023       Caitlin Clark                 Iowa Hawkeyes 38 1055.0 27.8
+   2023 Keishana Washington                Drexel Dragons 31  858.0 27.7
+   2024        JuJu Watkins                   USC Trojans 34  920.0 27.1
+   2026      Mikayla Blakes         Vanderbilt Commodores 34  918.0 27.0
+   2022       Caitlin Clark                 Iowa Hawkeyes 32  863.0 27.0
+   2021       Caitlin Clark                 Iowa Hawkeyes 30  799.0 26.6
+   2021     Anastasia Hayes Middle Tennessee Blue Raiders 25  663.0 26.5
+   2026         Audi Crooks           Iowa State Cyclones 31  801.0 25.8
+Total points, top 5 single seasons (any season with data):
+ season           name               team  G    PTS  PPG
+   2024  Caitlin Clark      Iowa Hawkeyes 39 1234.0 31.6
+   2017    Kelsey Plum Washington Huskies 35 1109.0 31.7
+   2023 Maddy Siegrist Villanova Wildcats 37 1081.0 29.2
+   2023  Caitlin Clark      Iowa Hawkeyes 38 1055.0 27.8
+   2014   Odyssey Sims       Baylor Bears 37 1054.0 28.5
+
+Players on a DIFFERENT team than last season (among players seen in both seasons):
+        returning  moved  moved_pct
+season                             
+2015         2260     30        1.3
+2016         2341     41        1.8
+2017         2575     52        2.0
+2018         2661     67        2.5
+2019         2665     74        2.8
+2020         2810    135        4.8
+2021         2876    266        9.2
+2022         3537    588       16.6
+2023         3792    742       19.6
+2024         3862    737       19.1
+2025         3778    839       22.2
+2026         3810   1103       29.0
+Movers: from power -> to power crosstab by era:
+from_power False       True       
+to_power   False True  False True 
+row_0                             
+2018-21      293    54    94   101
+2022-26     2542   377   486   604
+Share of all points scored by players in first season at a new team: {2014: 0.0, 2015: 1.1, 2016: 1.5, 2017: 1.2, 2018: 1.8, 2019: 1.7, 2020: 2.9, 2021: 6.1, 2022: 13.5, 2023: 17.0, 2024: 14.8, 2025: 20.3, 2026: 25.2}
+  ...within Big Ten teams: {2014: 0.0, 2015: 2.6, 2016: 0.0, 2017: 2.2, 2018: 1.5, 2019: 4.2, 2020: 1.1, 2021: 10.8, 2022: 14.1, 2023: 20.3, 2024: 14.0, 2025: 25.6, 2026: 26.6}
+Hailey Van Lith [[2021, 'Louisville Cardinals'], [2024, 'LSU Tigers'], [2022, 'Louisville Cardinals'], [2023, 'Louisville Cardinals'], [2025, 'TCU Horned Frogs']]
+Olivia Miles [[2021, 'Notre Dame Fighting Irish'], [2023, 'Notre Dame Fighting Irish'], [2022, 'Notre Dame Fighting Irish'], [2025, 'Notre Dame Fighting Irish'], [2026, 'TCU Horned Frogs']]
+Lauren Betts [[2024, 'UCLA Bruins'], [2023, 'Stanford Cardinal'], [2025, 'UCLA Bruins'], [2026, 'UCLA Bruins']]
+Ta'Niya Latson [[2025, 'Florida State Seminoles'], [2023, 'Florida State Seminoles'], [2024, 'Florida State Seminoles'], [2026, 'South Carolina Gamecocks']]
+Shyanne Sellers [[2025, 'Maryland Terrapins'], [2022, 'Maryland Terrapins'], [2024, 'Maryland Terrapins'], [2023, 'Maryland Terrapins']]

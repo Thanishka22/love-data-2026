@@ -1,0 +1,81 @@
+season,group,teams,median_of_team_medians,games,panel_set,coverage_note
+2020,Big Ten (members before 2024-25),14,3624.75,216,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2020,Big Ten newcomers (2025),4,2056.0,61,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2020,Rest of D-I,328,717.0,4485,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2021,Big Ten (members before 2024-25),11,84.0,51,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",COVID: limited/no fans; only teams with >=5 recorded games shown
+2021,Big Ten newcomers (2025),1,1.0,1,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",COVID: limited/no fans; only teams with >=5 recorded games shown
+2021,Rest of D-I,192,206.0,1421,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",COVID: limited/no fans; only teams with >=5 recorded games shown
+2022,Big Ten (members before 2024-25),14,3000.0,208,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2022,Big Ten newcomers (2025),4,1474.25,47,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2022,Rest of D-I,328,544.25,4273,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2023,Big Ten (members before 2024-25),14,3230.5,216,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2023,Big Ten newcomers (2025),4,2863.5,64,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2023,Rest of D-I,328,706.0,4501,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2024,Big Ten (members before 2024-25),14,3586.75,218,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2024,Big Ten newcomers (2025),4,3308.5,60,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2024,Rest of D-I,328,801.5,4625,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2025,Big Ten (members before 2024-25),14,4027.75,215,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2025,Big Ten newcomers (2025),4,5203.0,63,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2025,Rest of D-I,328,762.5,4408,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2026,Big Ten (members before 2024-25),14,4241.5,226,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2026,Big Ten newcomers (2025),4,4423.25,64,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2026,Rest of D-I,328,767.25,4711,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2020,All same-set teams,346,745.75,4762,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2021,All same-set teams,204,192.0,1473,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",COVID: limited/no fans; only teams with >=5 recorded games shown
+2022,All same-set teams,346,565.75,4528,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2023,All same-set teams,346,750.5,4781,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2024,All same-set teams,346,863.5,4903,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2025,All same-set teams,346,811.75,4686,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2026,All same-set teams,346,815.5,5001,"main: 2020-2026 (>=5 recorded home games each of 2020, 2022-26)",
+2014,Big Ten (members before 2024-25),14,3628.75,206,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2014,Big Ten newcomers (2025),4,1263.75,59,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2014,Rest of D-I,48,2285.0,741,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2015,Big Ten (members before 2024-25),14,3579.0,211,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2015,Big Ten newcomers (2025),4,1441.5,59,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2015,Rest of D-I,48,2429.5,761,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2016,Big Ten (members before 2024-25),14,3346.75,214,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2016,Big Ten newcomers (2025),4,1695.5,65,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2016,Rest of D-I,48,2516.5,739,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2017,Big Ten (members before 2024-25),14,3226.75,215,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2017,Big Ten newcomers (2025),4,1996.25,58,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2017,Rest of D-I,48,2300.0,751,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2018,Big Ten (members before 2024-25),14,3389.5,212,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2018,Big Ten newcomers (2025),4,2250.5,58,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2018,Rest of D-I,48,2241.5,738,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2019,Big Ten (members before 2024-25),14,3632.0,217,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2019,Big Ten newcomers (2025),4,1974.75,58,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2019,Rest of D-I,48,2357.5,745,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2020,Big Ten (members before 2024-25),14,3624.75,216,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2020,Big Ten newcomers (2025),4,2056.0,61,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2020,Rest of D-I,48,2526.5,734,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2021,Big Ten (members before 2024-25),11,84.0,51,long: 2014-2026 (>=5 recorded home games every season except 2021),COVID: limited/no fans; only teams with >=5 recorded games shown
+2021,Big Ten newcomers (2025),1,1.0,1,long: 2014-2026 (>=5 recorded home games every season except 2021),COVID: limited/no fans; only teams with >=5 recorded games shown
+2021,Rest of D-I,37,701.0,359,long: 2014-2026 (>=5 recorded home games every season except 2021),COVID: limited/no fans; only teams with >=5 recorded games shown
+2022,Big Ten (members before 2024-25),14,3000.0,208,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2022,Big Ten newcomers (2025),4,1474.25,47,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2022,Rest of D-I,48,2058.0,701,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2023,Big Ten (members before 2024-25),14,3230.5,216,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2023,Big Ten newcomers (2025),4,2863.5,64,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2023,Rest of D-I,48,2674.0,741,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2024,Big Ten (members before 2024-25),14,3586.75,218,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2024,Big Ten newcomers (2025),4,3308.5,60,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2024,Rest of D-I,48,3499.5,763,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2025,Big Ten (members before 2024-25),14,4027.75,215,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2025,Big Ten newcomers (2025),4,5203.0,63,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2025,Rest of D-I,48,3082.0,748,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2026,Big Ten (members before 2024-25),14,4241.5,226,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2026,Big Ten newcomers (2025),4,4423.25,64,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2026,Rest of D-I,48,3121.0,784,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2014,All same-set teams,66,2352.75,1006,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2015,All same-set teams,66,2463.0,1031,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2016,All same-set teams,66,2520.25,1018,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2017,All same-set teams,66,2426.5,1024,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2018,All same-set teams,66,2458.25,1008,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2019,All same-set teams,66,2495.5,1020,long: 2014-2026 (>=5 recorded home games every season except 2021),2014-19: only ~27-32% of all games have attendance; set is NOT representative of D-I
+2020,All same-set teams,66,2592.0,1011,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2021,All same-set teams,49,500.0,411,long: 2014-2026 (>=5 recorded home games every season except 2021),COVID: limited/no fans; only teams with >=5 recorded games shown
+2022,All same-set teams,66,2321.5,956,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2023,All same-set teams,66,2844.25,1021,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2024,All same-set teams,66,3530.5,1041,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2025,All same-set teams,66,3507.25,1026,long: 2014-2026 (>=5 recorded home games every season except 2021),
+2026,All same-set teams,66,3404.0,1074,long: 2014-2026 (>=5 recorded home games every season except 2021),

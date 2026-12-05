@@ -1,0 +1,6 @@
+trap,naive,careful,why
+1. Attendance 2019 -> 2020,All recorded games: median 2484 -> 834 (-66%),Same 66 teams: median 2496 -> 2592 (+4%),Recorded share of home games jumped from 26% to 96%: small schools entered the data
+2. Who counts as Big Ten,Today's 18 members applied backwards: 193 NCAA tournament wins 2006-2024 (2014: 10),Conference at game time: 113 wins 2006-2024 (2014: 6),"teams.parquet has 2025-26 conferences; UCLA/USC/Oregon/Washington were Pac-12, Maryland/Rutgers joined 2015, Nebraska 2012"
+3. Rank 99,Average AP rank of Big Ten teams in 2026 games = 59.8 (n=590 team-games),Ranked in 45% of team-games; average rank when ranked = 12.5 (n=267),"99 is ESPN's code for 'unranked', not a position; ranks exist only for 2024-2026"
+"4. The 111,368 typo","Michigan State 2019 mean home crowd 11,746 (n=16); Big Ten 2019 mean 4,524; record crowd 111,368","Without it: MSU mean 5,105; Big Ten 2019 mean 4,032; record crowd 23,706","111,368 in a 14,797-seat arena; medians barely move, means and maxima do"
+5. Sit-out year,"Consecutive seasons only: 2019 3.0%, 2026 33.2%","Allowing a one-season gap: 2019 8.3%, 2026 35.3%","Before 2021 most transfers sat out a year, so consecutive-season matching misses them"

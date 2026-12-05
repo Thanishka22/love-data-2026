@@ -1,0 +1,1372 @@
+{
+ "reshuffle": [
+  {
+   "season": 2018,
+   "covid": false,
+   "A": {
+    "rate": 2.3875114784205693,
+    "n": 2178,
+    "moved": 52,
+    "partial": true
+   },
+   "B": {
+    "rate": 4.211469534050179,
+    "n": 2232,
+    "moved": 94,
+    "partial": true,
+    "after_gap": 42
+   },
+   "box_coverage_pct": 32.532479088805836
+  },
+  {
+   "season": 2019,
+   "covid": false,
+   "A": {
+    "rate": 3.029045643153527,
+    "n": 2410,
+    "moved": 73,
+    "partial": true
+   },
+   "B": {
+    "rate": 8.259700345754899,
+    "n": 2603,
+    "moved": 215,
+    "partial": true,
+    "after_gap": 142
+   },
+   "box_coverage_pct": 93.24083955887585
+  },
+  {
+   "season": 2020,
+   "covid": false,
+   "A": {
+    "rate": 4.232397075798384,
+    "n": 2599,
+    "moved": 110,
+    "partial": true
+   },
+   "B": {
+    "rate": 8.366247755834829,
+    "n": 2785,
+    "moved": 233,
+    "partial": true,
+    "after_gap": 123
+   },
+   "box_coverage_pct": 93.65896980461812
+  },
+  {
+   "season": 2021,
+   "covid": true,
+   "A": {
+    "rate": 9.060022650056625,
+    "n": 2649,
+    "moved": 240,
+    "partial": false
+   },
+   "B": {
+    "rate": 13.962395543175488,
+    "n": 2872,
+    "moved": 401,
+    "partial": true,
+    "after_gap": 161
+   },
+   "box_coverage_pct": 94.69777306468717
+  },
+  {
+   "season": 2022,
+   "covid": false,
+   "A": {
+    "rate": 16.718458669981352,
+    "n": 3218,
+    "moved": 538,
+    "partial": false
+   },
+   "B": {
+    "rate": 17.88256227758007,
+    "n": 3372,
+    "moved": 603,
+    "partial": false,
+    "after_gap": 65
+   },
+   "box_coverage_pct": 99.94479205005521
+  },
+  {
+   "season": 2023,
+   "covid": false,
+   "A": {
+    "rate": 21.517771373679153,
+    "n": 3123,
+    "moved": 672,
+    "partial": false
+   },
+   "B": {
+    "rate": 23.022685469037402,
+    "n": 3262,
+    "moved": 751,
+    "partial": false,
+    "after_gap": 79
+   },
+   "box_coverage_pct": 99.89690721649484
+  },
+  {
+   "season": 2024,
+   "covid": false,
+   "A": {
+    "rate": 20.60546875,
+    "n": 3072,
+    "moved": 633,
+    "partial": false
+   },
+   "B": {
+    "rate": 22.143078352431093,
+    "n": 3229,
+    "moved": 715,
+    "partial": false,
+    "after_gap": 82
+   },
+   "box_coverage_pct": 99.89690721649484
+  },
+  {
+   "season": 2025,
+   "covid": false,
+   "A": {
+    "rate": 26.558891454965355,
+    "n": 3031,
+    "moved": 805,
+    "partial": false
+   },
+   "B": {
+    "rate": 27.58729160113243,
+    "n": 3179,
+    "moved": 877,
+    "partial": false,
+    "after_gap": 72
+   },
+   "box_coverage_pct": 99.89690721649484
+  },
+  {
+   "season": 2026,
+   "covid": false,
+   "A": {
+    "rate": 33.16008316008316,
+    "n": 2886,
+    "moved": 957,
+    "partial": false
+   },
+   "B": {
+    "rate": 35.294117647058826,
+    "n": 3094,
+    "moved": 1092,
+    "partial": false,
+    "after_gap": 135
+   },
+   "box_coverage_pct": 99.98224116497958
+  }
+ ],
+ "rise": {
+  "split": [
+   {
+    "season": 2006,
+    "longtime": 5,
+    "newcomers": 0,
+    "longtime_teams": 5,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 3,
+    "total": 5
+   },
+   {
+    "season": 2007,
+    "longtime": 4,
+    "newcomers": 0,
+    "longtime_teams": 3,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 4
+   },
+   {
+    "season": 2008,
+    "longtime": 1,
+    "newcomers": 0,
+    "longtime_teams": 4,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 1
+   },
+   {
+    "season": 2009,
+    "longtime": 8,
+    "newcomers": 0,
+    "longtime_teams": 5,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 8
+   },
+   {
+    "season": 2010,
+    "longtime": 3,
+    "newcomers": 0,
+    "longtime_teams": 4,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 1,
+    "total": 3
+   },
+   {
+    "season": 2011,
+    "longtime": 5,
+    "newcomers": 0,
+    "longtime_teams": 5,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 1,
+    "total": 5
+   },
+   {
+    "season": 2012,
+    "longtime": 3,
+    "newcomers": 0,
+    "longtime_teams": 7,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 3
+   },
+   {
+    "season": 2013,
+    "longtime": 7,
+    "newcomers": 0,
+    "longtime_teams": 6,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 1,
+    "total": 7
+   },
+   {
+    "season": 2014,
+    "longtime": 6,
+    "newcomers": 0,
+    "longtime_teams": 5,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 6
+   },
+   {
+    "season": 2015,
+    "longtime": 8,
+    "newcomers": 0,
+    "longtime_teams": 7,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 8
+   },
+   {
+    "season": 2016,
+    "longtime": 5,
+    "newcomers": 0,
+    "longtime_teams": 5,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 6,
+    "total": 5
+   },
+   {
+    "season": 2017,
+    "longtime": 5,
+    "newcomers": 0,
+    "longtime_teams": 4,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 7,
+    "total": 5
+   },
+   {
+    "season": 2018,
+    "longtime": 4,
+    "newcomers": 0,
+    "longtime_teams": 6,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 6,
+    "total": 4
+   },
+   {
+    "season": 2019,
+    "longtime": 7,
+    "newcomers": 0,
+    "longtime_teams": 6,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 6,
+    "total": 7
+   },
+   {
+    "season": 2021,
+    "longtime": 10,
+    "newcomers": 0,
+    "longtime_teams": 7,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 3,
+    "total": 10
+   },
+   {
+    "season": 2022,
+    "longtime": 10,
+    "newcomers": 0,
+    "longtime_teams": 6,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 0,
+    "total": 10
+   },
+   {
+    "season": 2023,
+    "longtime": 13,
+    "newcomers": 0,
+    "longtime_teams": 7,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 2,
+    "total": 13
+   },
+   {
+    "season": 2024,
+    "longtime": 9,
+    "newcomers": 0,
+    "longtime_teams": 7,
+    "newcomer_teams": 0,
+    "newcomers_in_pac12": 5,
+    "total": 9
+   },
+   {
+    "season": 2025,
+    "longtime": 8,
+    "newcomers": 8,
+    "longtime_teams": 8,
+    "newcomer_teams": 4,
+    "newcomers_in_pac12": 0,
+    "total": 16
+   },
+   {
+    "season": 2026,
+    "longtime": 11,
+    "newcomers": 9,
+    "longtime_teams": 8,
+    "newcomer_teams": 4,
+    "newcomers_in_pac12": 0,
+    "total": 20
+   }
+  ],
+  "eras": [
+   {
+    "era": "2006-2019",
+    "conf": "ACC",
+    "wins": 164,
+    "teams": 90,
+    "wpt": 1.8222222222222222
+   },
+   {
+    "era": "2006-2019",
+    "conf": "Big 12",
+    "wins": 119,
+    "teams": 83,
+    "wpt": 1.4337349397590362
+   },
+   {
+    "era": "2006-2019",
+    "conf": "Big East",
+    "wins": 124,
+    "teams": 78,
+    "wpt": 1.5897435897435896
+   },
+   {
+    "era": "2006-2019",
+    "conf": "Big Ten",
+    "wins": 71,
+    "teams": 72,
+    "wpt": 0.9861111111111112
+   },
+   {
+    "era": "2006-2019",
+    "conf": "SEC",
+    "wins": 159,
+    "teams": 94,
+    "wpt": 1.6914893617021276
+   },
+   {
+    "era": "2021-2022",
+    "conf": "ACC",
+    "wins": 21,
+    "teams": 16,
+    "wpt": 1.3125
+   },
+   {
+    "era": "2021-2022",
+    "conf": "Big 12",
+    "wins": 18,
+    "teams": 11,
+    "wpt": 1.6363636363636365
+   },
+   {
+    "era": "2021-2022",
+    "conf": "Big East",
+    "wins": 13,
+    "teams": 6,
+    "wpt": 2.1666666666666665
+   },
+   {
+    "era": "2021-2022",
+    "conf": "Big Ten",
+    "wins": 20,
+    "teams": 13,
+    "wpt": 1.5384615384615385
+   },
+   {
+    "era": "2021-2022",
+    "conf": "SEC",
+    "wins": 20,
+    "teams": 15,
+    "wpt": 1.3333333333333333
+   },
+   {
+    "era": "2023-2026",
+    "conf": "ACC",
+    "wins": 51,
+    "teams": 33,
+    "wpt": 1.5454545454545454
+   },
+   {
+    "era": "2023-2026",
+    "conf": "Big 12",
+    "wins": 28,
+    "teams": 28,
+    "wpt": 1.0
+   },
+   {
+    "era": "2023-2026",
+    "conf": "Big East",
+    "wins": 20,
+    "teams": 12,
+    "wpt": 1.6666666666666667
+   },
+   {
+    "era": "2023-2026",
+    "conf": "Big Ten",
+    "wins": 58,
+    "teams": 38,
+    "wpt": 1.5263157894736843
+   },
+   {
+    "era": "2023-2026",
+    "conf": "SEC",
+    "wins": 70,
+    "teams": 35,
+    "wpt": 2.0
+   }
+  ],
+  "conf_2026": [
+   {
+    "conf": "Big Ten",
+    "wins": 20,
+    "teams": 12,
+    "wpt": 1.6666666666666667
+   },
+   {
+    "conf": "SEC",
+    "wins": 19,
+    "teams": 10,
+    "wpt": 1.9
+   },
+   {
+    "conf": "ACC",
+    "wins": 15,
+    "teams": 9,
+    "wpt": 1.6666666666666667
+   },
+   {
+    "conf": "Big 12",
+    "wins": 7,
+    "teams": 8,
+    "wpt": 0.875
+   },
+   {
+    "conf": "Big East",
+    "wins": 4,
+    "teams": 2,
+    "wpt": 2.0
+   }
+  ],
+  "title_2026": {
+   "winner": "UCLA Bruins",
+   "winner_short": "UCLA",
+   "winner_pts": 79,
+   "loser": "South Carolina Gamecocks",
+   "loser_short": "South Carolina",
+   "loser_pts": 51,
+   "winner_conf": "Big Ten"
+  }
+ },
+ "twist": {
+  "teams": [
+   {
+    "team": "Rutgers",
+    "full": "Rutgers Scarlet Knights",
+    "x": 72.54901960784314,
+    "min_share": 57.37931034482759,
+    "y": 31.03448275862069,
+    "W": 9,
+    "L": 20,
+    "G": 29,
+    "ncaa_wins": 0,
+    "newcomers": 6,
+    "players": 13,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Wisconsin",
+    "full": "Wisconsin Badgers",
+    "x": 71.74479166666667,
+    "min_share": 63.27797833935018,
+    "y": 47.05882352941177,
+    "W": 16,
+    "L": 18,
+    "G": 34,
+    "ncaa_wins": 0,
+    "newcomers": 6,
+    "players": 15,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Purdue",
+    "full": "Purdue Boilermakers",
+    "x": 48.34373499759962,
+    "min_share": 45.17355371900826,
+    "y": 43.333333333333336,
+    "W": 13,
+    "L": 17,
+    "G": 30,
+    "ncaa_wins": 0,
+    "newcomers": 5,
+    "players": 12,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "USC",
+    "full": "USC Trojans",
+    "x": 42.690582959641254,
+    "min_share": 36.57587548638132,
+    "y": 56.25,
+    "W": 18,
+    "L": 14,
+    "G": 32,
+    "ncaa_wins": 1,
+    "newcomers": 4,
+    "players": 12,
+    "joined_2025": true,
+    "maryland": false
+   },
+   {
+    "team": "Maryland",
+    "full": "Maryland Terrapins",
+    "x": 36.758747697974215,
+    "min_share": 29.01115241635688,
+    "y": 72.72727272727273,
+    "W": 24,
+    "L": 9,
+    "G": 33,
+    "ncaa_wins": 1,
+    "newcomers": 2,
+    "players": 14,
+    "joined_2025": false,
+    "maryland": true
+   },
+   {
+    "team": "Penn State",
+    "full": "Penn State Lady Lions",
+    "x": 31.093605189990733,
+    "min_share": 21.92274678111588,
+    "y": 37.93103448275862,
+    "W": 11,
+    "L": 18,
+    "G": 29,
+    "ncaa_wins": 0,
+    "newcomers": 2,
+    "players": 12,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Michigan St",
+    "full": "Michigan State Spartans",
+    "x": 30.985915492957748,
+    "min_share": 31.377431906614785,
+    "y": 71.875,
+    "W": 23,
+    "L": 9,
+    "G": 32,
+    "ncaa_wins": 1,
+    "newcomers": 3,
+    "players": 14,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Oregon",
+    "full": "Oregon Ducks",
+    "x": 26.26451854627201,
+    "min_share": 26.36986301369863,
+    "y": 63.888888888888886,
+    "W": 23,
+    "L": 13,
+    "G": 36,
+    "ncaa_wins": 1,
+    "newcomers": 3,
+    "players": 14,
+    "joined_2025": true,
+    "maryland": false
+   },
+   {
+    "team": "Illinois",
+    "full": "Illinois Fighting Illini",
+    "x": 25.980015372790163,
+    "min_share": 28.220588235294116,
+    "y": 64.70588235294117,
+    "W": 22,
+    "L": 12,
+    "G": 34,
+    "ncaa_wins": 1,
+    "newcomers": 4,
+    "players": 13,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Washington",
+    "full": "Washington Huskies",
+    "x": 25.955819881053525,
+    "min_share": 23.970260223048328,
+    "y": 66.66666666666667,
+    "W": 22,
+    "L": 11,
+    "G": 33,
+    "ncaa_wins": 1,
+    "newcomers": 2,
+    "players": 13,
+    "joined_2025": true,
+    "maryland": false
+   },
+   {
+    "team": "UCLA",
+    "full": "UCLA Bruins",
+    "x": 25.258864135550674,
+    "min_share": 28.11842105263158,
+    "y": 97.36842105263158,
+    "W": 37,
+    "L": 1,
+    "G": 38,
+    "ncaa_wins": 6,
+    "newcomers": 2,
+    "players": 11,
+    "joined_2025": true,
+    "maryland": false
+   },
+   {
+    "team": "Indiana",
+    "full": "Indiana Hoosiers",
+    "x": 20.84063047285464,
+    "min_share": 28.71875,
+    "y": 56.25,
+    "W": 18,
+    "L": 14,
+    "G": 32,
+    "ncaa_wins": 0,
+    "newcomers": 5,
+    "players": 12,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Iowa",
+    "full": "Iowa Hawkeyes",
+    "x": 16.589506172839506,
+    "min_share": 16.69818181818182,
+    "y": 79.41176470588235,
+    "W": 27,
+    "L": 7,
+    "G": 34,
+    "ncaa_wins": 1,
+    "newcomers": 2,
+    "players": 14,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Nebraska",
+    "full": "Nebraska Cornhuskers",
+    "x": 16.448152562574492,
+    "min_share": 21.015625,
+    "y": 59.375,
+    "W": 19,
+    "L": 13,
+    "G": 32,
+    "ncaa_wins": 1,
+    "newcomers": 4,
+    "players": 12,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Michigan",
+    "full": "Michigan Wolverines",
+    "x": 16.25,
+    "min_share": 18.028169014084508,
+    "y": 80.0,
+    "W": 28,
+    "L": 7,
+    "G": 35,
+    "ncaa_wins": 3,
+    "newcomers": 2,
+    "players": 14,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Minnesota",
+    "full": "Minnesota Golden Gophers",
+    "x": 14.97545008183306,
+    "min_share": 17.413533834586467,
+    "y": 72.72727272727273,
+    "W": 24,
+    "L": 9,
+    "G": 33,
+    "ncaa_wins": 2,
+    "newcomers": 3,
+    "players": 14,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Northwestern",
+    "full": "Northwestern Wildcats",
+    "x": 8.227848101265822,
+    "min_share": 13.379310344827585,
+    "y": 27.586206896551722,
+    "W": 8,
+    "L": 21,
+    "G": 29,
+    "ncaa_wins": 0,
+    "newcomers": 2,
+    "players": 15,
+    "joined_2025": false,
+    "maryland": false
+   },
+   {
+    "team": "Ohio State",
+    "full": "Ohio State Buckeyes",
+    "x": 4.606188466947961,
+    "min_share": 5.779359430604982,
+    "y": 77.14285714285714,
+    "W": 27,
+    "L": 8,
+    "G": 35,
+    "ncaa_wins": 1,
+    "newcomers": 1,
+    "players": 11,
+    "joined_2025": false,
+    "maryland": false
+   }
+  ],
+  "median_x": 25.967917626921846,
+  "median_y": 64.29738562091504,
+  "r": -0.4505733834330674,
+  "spearman": -0.45661181389800887,
+  "p": 0.0584,
+  "n": 18
+ },
+ "crowds": {
+  "bigten": [
+   {
+    "season": 2014,
+    "median": 3628.75,
+    "teams": 14,
+    "games": 206,
+    "partial": true,
+    "covid": false
+   },
+   {
+    "season": 2015,
+    "median": 3579.0,
+    "teams": 14,
+    "games": 211,
+    "partial": true,
+    "covid": false
+   },
+   {
+    "season": 2016,
+    "median": 3346.75,
+    "teams": 14,
+    "games": 214,
+    "partial": true,
+    "covid": false
+   },
+   {
+    "season": 2017,
+    "median": 3226.75,
+    "teams": 14,
+    "games": 215,
+    "partial": true,
+    "covid": false
+   },
+   {
+    "season": 2018,
+    "median": 3389.5,
+    "teams": 14,
+    "games": 212,
+    "partial": true,
+    "covid": false
+   },
+   {
+    "season": 2019,
+    "median": 3632.0,
+    "teams": 14,
+    "games": 217,
+    "partial": true,
+    "covid": false
+   },
+   {
+    "season": 2020,
+    "median": 3624.75,
+    "teams": 14,
+    "games": 216,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2021,
+    "median": 84.0,
+    "teams": 11,
+    "games": 51,
+    "partial": false,
+    "covid": true
+   },
+   {
+    "season": 2022,
+    "median": 3000.0,
+    "teams": 14,
+    "games": 208,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2023,
+    "median": 3230.5,
+    "teams": 14,
+    "games": 216,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2024,
+    "median": 3586.75,
+    "teams": 14,
+    "games": 218,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2025,
+    "median": 4027.75,
+    "teams": 14,
+    "games": 215,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2026,
+    "median": 4241.5,
+    "teams": 14,
+    "games": 226,
+    "partial": false,
+    "covid": false
+   }
+  ],
+  "rest": [
+   {
+    "season": 2020,
+    "median": 717.0,
+    "teams": 328,
+    "games": 4485,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2021,
+    "median": 206.0,
+    "teams": 192,
+    "games": 1421,
+    "partial": false,
+    "covid": true
+   },
+   {
+    "season": 2022,
+    "median": 544.25,
+    "teams": 328,
+    "games": 4273,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2023,
+    "median": 706.0,
+    "teams": 328,
+    "games": 4501,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2024,
+    "median": 801.5,
+    "teams": 328,
+    "games": 4625,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2025,
+    "median": 762.5,
+    "teams": 328,
+    "games": 4408,
+    "partial": false,
+    "covid": false
+   },
+   {
+    "season": 2026,
+    "median": 767.25,
+    "teams": 328,
+    "games": 4711,
+    "partial": false,
+    "covid": false
+   }
+  ],
+  "main_set_teams": 346,
+  "callouts": {
+   "Iowa": {
+    "capacity": 15056.0,
+    "series": [
+     {
+      "season": 2014,
+      "median": 3564.0,
+      "games": 16
+     },
+     {
+      "season": 2015,
+      "median": 4572.0,
+      "games": 15
+     },
+     {
+      "season": 2016,
+      "median": 4051.0,
+      "games": 15
+     },
+     {
+      "season": 2017,
+      "median": 4167.0,
+      "games": 17
+     },
+     {
+      "season": 2018,
+      "median": 5878.0,
+      "games": 15
+     },
+     {
+      "season": 2019,
+      "median": 6287.0,
+      "games": 15
+     },
+     {
+      "season": 2020,
+      "median": 6942.0,
+      "games": 15
+     },
+     {
+      "season": 2021,
+      "median": 325.5,
+      "games": 12
+     },
+     {
+      "season": 2022,
+      "median": 6942.0,
+      "games": 15
+     },
+     {
+      "season": 2023,
+      "median": 10591.5,
+      "games": 16
+     },
+     {
+      "season": 2024,
+      "median": 14998.0,
+      "games": 14
+     },
+     {
+      "season": 2025,
+      "median": 14998.0,
+      "games": 12
+     },
+     {
+      "season": 2026,
+      "median": 14998.0,
+      "games": 15
+     }
+    ]
+   },
+   "Maryland": {
+    "capacity": 17950.0,
+    "series": [
+     {
+      "season": 2014,
+      "median": 3693.5,
+      "games": 16
+     },
+     {
+      "season": 2015,
+      "median": 4642.0,
+      "games": 14
+     },
+     {
+      "season": 2016,
+      "median": 4129.5,
+      "games": 16
+     },
+     {
+      "season": 2017,
+      "median": 4673.0,
+      "games": 14
+     },
+     {
+      "season": 2018,
+      "median": 4125.0,
+      "games": 15
+     },
+     {
+      "season": 2019,
+      "median": 4933.0,
+      "games": 15
+     },
+     {
+      "season": 2020,
+      "median": 4798.0,
+      "games": 15
+     },
+     {
+      "season": 2022,
+      "median": 4367.0,
+      "games": 15
+     },
+     {
+      "season": 2023,
+      "median": 6591.0,
+      "games": 13
+     },
+     {
+      "season": 2024,
+      "median": 6409.0,
+      "games": 15
+     },
+     {
+      "season": 2025,
+      "median": 7049.0,
+      "games": 15
+     },
+     {
+      "season": 2026,
+      "median": 6600.0,
+      "games": 19
+     }
+    ]
+   }
+  }
+ },
+ "traps": {
+  "attendance_drop": {
+   "median home attendance 2019": {
+    "naive": 2484.5,
+    "careful": 2495.5
+   },
+   "median home attendance 2020": {
+    "naive": 834.5,
+    "careful": 2592.0
+   },
+   "pct change 2019->2020": {
+    "naive": -66.41175286778024,
+    "careful": 3.8669605289521236
+   },
+   "pct of home games with attendance 2019": {
+    "naive": 25.660377358490567,
+    "careful": null
+   },
+   "pct of home games with attendance 2020": {
+    "naive": 95.73835480673935,
+    "careful": null
+   },
+   "teams in comparison": {
+    "naive": null,
+    "careful": 66.0
+   }
+  },
+  "conference_today": {
+   "Big Ten NCAA tournament wins 2006-2024": {
+    "naive": 193.0,
+    "careful": 113.0
+   },
+   "Big Ten NCAA tournament wins 2014": {
+    "naive": 10.0,
+    "careful": 6.0
+   }
+  },
+  "sit_out": {
+   "transfer rate 2019 (%)": {
+    "naive": 3.029045643153527,
+    "careful": 8.259700345754899
+   },
+   "transfer rate 2026 (%)": {
+    "naive": 33.16008316008316,
+    "careful": 35.294117647058826
+   },
+   "ratio 2026/2019": {
+    "naive": 10.94736991997266,
+    "careful": 4.273050615595075
+   }
+  },
+  "coverage": {
+   "transfer rate 2015 (%)": {
+    "naive": 1.3233348037053374,
+    "careful": 0.40816326530612246
+   },
+   "returning players 2015": {
+    "naive": 2267.0,
+    "careful": 490.0
+   },
+   "returning players 2013": {
+    "naive": 0.0,
+    "careful": 0.0
+   }
+  },
+  "typo": {
+   "Michigan State 2019 mean home attendance": {
+    "naive": 11746.3125,
+    "careful": 5104.866666666667
+   },
+   "Michigan State 2019 recorded home games": {
+    "naive": 16.0,
+    "careful": 15.0
+   },
+   "Big Ten 2019 mean home attendance": {
+    "naive": 4523.931192660551,
+    "careful": 4031.5622119815666
+   },
+   "largest recorded crowd 2006-2026": {
+    "naive": 111368.0,
+    "careful": 23706.0
+   }
+  },
+  "attendance_series": [
+   {
+    "season": 2014,
+    "naive": 2349.5,
+    "careful": 2352.75,
+    "recorded": 24.918962722852513
+   },
+   {
+    "season": 2015,
+    "naive": 2468.0,
+    "careful": 2463.0,
+    "recorded": 24.518072289156624
+   },
+   {
+    "season": 2016,
+    "naive": 2410.0,
+    "careful": 2520.25,
+    "recorded": 24.682651622002822
+   },
+   {
+    "season": 2017,
+    "naive": 2126.0,
+    "careful": 2426.5,
+    "recorded": 30.335274041357156
+   },
+   {
+    "season": 2018,
+    "naive": 2223.0,
+    "careful": 2458.25,
+    "recorded": 26.9385295299317
+   },
+   {
+    "season": 2019,
+    "naive": 2484.5,
+    "careful": 2495.5,
+    "recorded": 25.660377358490567
+   },
+   {
+    "season": 2020,
+    "naive": 834.5,
+    "careful": 2592.0,
+    "recorded": 95.73835480673935
+   },
+   {
+    "season": 2021,
+    "naive": 252.0,
+    "careful": 500.0,
+    "recorded": 44.068784610900614
+   },
+   {
+    "season": 2022,
+    "naive": 626.0,
+    "careful": 2321.5,
+    "recorded": 94.76471786514566
+   },
+   {
+    "season": 2023,
+    "naive": 804.0,
+    "careful": 2844.25,
+    "recorded": 95.9798019032822
+   },
+   {
+    "season": 2024,
+    "naive": 923.5,
+    "careful": 3530.5,
+    "recorded": 97.41230592294421
+   },
+   {
+    "season": 2025,
+    "naive": 936.0,
+    "careful": 3507.25,
+    "recorded": 97.09256329113924
+   },
+   {
+    "season": 2026,
+    "naive": 897.0,
+    "careful": 3404.0,
+    "recorded": 97.88824518781536
+   }
+  ],
+  "coverage_series": [
+   {
+    "season": 2010,
+    "box_pct": 0.27522935779816515,
+    "complete_teams": 0,
+    "returning_all": 22,
+    "returning_cov": 0
+   },
+   {
+    "season": 2011,
+    "box_pct": 0.4761032777879509,
+    "complete_teams": 0,
+    "returning_all": 17,
+    "returning_cov": 0
+   },
+   {
+    "season": 2012,
+    "box_pct": 0.21965952773201539,
+    "complete_teams": 0,
+    "returning_all": 2,
+    "returning_cov": 0
+   },
+   {
+    "season": 2013,
+    "box_pct": 0.09117432530999271,
+    "complete_teams": 0,
+    "returning_all": 0,
+    "returning_cov": 0
+   },
+   {
+    "season": 2014,
+    "box_pct": 30.833929849677883,
+    "complete_teams": 65,
+    "returning_all": 16,
+    "returning_cov": 0
+   },
+   {
+    "season": 2015,
+    "box_pct": 28.520435480992322,
+    "complete_teams": 72,
+    "returning_all": 2267,
+    "returning_cov": 490
+   },
+   {
+    "season": 2016,
+    "box_pct": 32.532479088805836,
+    "complete_teams": 67,
+    "returning_all": 2345,
+    "returning_cov": 514
+   },
+   {
+    "season": 2017,
+    "box_pct": 93.24083955887585,
+    "complete_teams": 316,
+    "returning_all": 2578,
+    "returning_cov": 513
+   },
+   {
+    "season": 2018,
+    "box_pct": 93.65896980461812,
+    "complete_teams": 327,
+    "returning_all": 2648,
+    "returning_cov": 2178
+   },
+   {
+    "season": 2019,
+    "box_pct": 94.69777306468717,
+    "complete_teams": 338,
+    "returning_all": 2663,
+    "returning_cov": 2410
+   },
+   {
+    "season": 2020,
+    "box_pct": 99.94479205005521,
+    "complete_teams": 549,
+    "returning_all": 2763,
+    "returning_cov": 2599
+   },
+   {
+    "season": 2021,
+    "box_pct": 100.0,
+    "complete_teams": 433,
+    "returning_all": 2649,
+    "returning_cov": 2649
+   },
+   {
+    "season": 2022,
+    "box_pct": 100.0,
+    "complete_teams": 571,
+    "returning_all": 3218,
+    "returning_cov": 3218
+   },
+   {
+    "season": 2023,
+    "box_pct": 99.89690721649484,
+    "complete_teams": 577,
+    "returning_all": 3123,
+    "returning_cov": 3123
+   },
+   {
+    "season": 2024,
+    "box_pct": 100.0,
+    "complete_teams": 621,
+    "returning_all": 3072,
+    "returning_cov": 3072
+   },
+   {
+    "season": 2025,
+    "box_pct": 99.98224116497958,
+    "complete_teams": 618,
+    "returning_all": 3031,
+    "returning_cov": 3031
+   },
+   {
+    "season": 2026,
+    "box_pct": 100.0,
+    "complete_teams": 663,
+    "returning_all": 2886,
+    "returning_cov": 2886
+   }
+  ]
+ },
+ "meta": {
+  "seasons": "2006\u20132026",
+  "generated_by": "src/06_export_site_data.py",
+  "total_games": 114705
+ }
+}

@@ -1,0 +1,19 @@
+trap,metric,naive,careful
+attendance_drop,median home attendance 2019,2484.5,2495.5
+attendance_drop,median home attendance 2020,834.5,2592.0
+attendance_drop,pct change 2019->2020,-66.41175286778024,3.8669605289521236
+attendance_drop,pct of home games with attendance 2019,25.660377358490567,
+attendance_drop,pct of home games with attendance 2020,95.73835480673935,
+attendance_drop,teams in comparison,,66.0
+conference_today,Big Ten NCAA tournament wins 2006-2024,193.0,113.0
+conference_today,Big Ten NCAA tournament wins 2014,10.0,6.0
+sit_out,transfer rate 2019 (%),3.029045643153527,8.259700345754899
+sit_out,transfer rate 2026 (%),33.16008316008316,35.294117647058826
+sit_out,ratio 2026/2019,10.94736991997266,4.273050615595075
+coverage,transfer rate 2015 (%),1.3233348037053374,0.40816326530612246
+coverage,returning players 2015,2267.0,490.0
+coverage,returning players 2013,0.0,0.0
+typo,Michigan State 2019 mean home attendance,11746.3125,5104.866666666667
+typo,Michigan State 2019 recorded home games,16.0,15.0
+typo,Big Ten 2019 mean home attendance,4523.931192660551,4031.5622119815666
+typo,largest recorded crowd 2006-2026,111368.0,23706.0
