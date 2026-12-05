@@ -18,7 +18,8 @@ const signedPct = (v) => (v > 0 ? "+" : "−") + f0(Math.abs(v)) + "%";
 const narrow = (w) => w < 520;
 const sLab = (s) => `${s - 1}-${String(s).slice(2)}`;
 
-const state = { def: "B", rise: "total", traps: {} };
+const state = { def: "B", rise: "total", traps: {}, hero: 2026 };
+let setRiseView = () => {};
 let D = null;
 
 /* ---------------------------------------------------------------- helpers */
@@ -51,27 +52,95 @@ function table(id, caption, headers, rows) {
   document.getElementById(id).append(wrap);
 }
 
-/* Re-draw a chart whenever its container width changes. */
+/* Re-draw a chart whenever its container width changes. Charts inside hidden tabs have width 0:
+   they are skipped and drawn as soon as their tab becomes visible (ResizeObserver + redrawVisible). */
+const RUNNERS = [];
 function responsive(id, draw) {
   const node = document.getElementById(id);
   let last = 0;
-  const run = () => {
-    const w = Math.max(280, Math.round(node.clientWidth));
-    last = w;
-    draw(node, w);
+  const run = (force) => {
+    const cw = Math.round(node.clientWidth);
+    if (!cw) return;                       // hidden: draw later
+    if (!force && cw === last) return;
+    last = cw;
+    draw(node, Math.max(260, cw));
   };
-  new ResizeObserver(() => {
-    if (Math.round(node.clientWidth) !== last) run();
-  }).observe(node);
-  run();
-  return run;
+  new ResizeObserver(() => run(false)).observe(node);
+  run(true);
+  RUNNERS.push({ node, run });
+  return () => run(true);
+}
+function redrawVisible() { RUNNERS.forEach((r) => r.run(false)); }
+/* replay the entrance animation for every chart inside a container */
+function animateCharts(container) {
+  RUNNERS.filter((r) => container.contains(r.node)).forEach((r) => {
+    r.node.dataset.animate = "1"; r.run(true);
+    // the draw-on animation needs a normalised length; only solid lines get it (dashes would be rescaled)
+    d3.select(r.node).selectAll("path.ln:not(.dashed):not(.ghost)").attr("pathLength", 1);
+  });
 }
 
 function svgFor(node, w, h, label) {
   d3.select(node).selectAll("*").remove();
-  return d3.select(node).append("svg")
+  const svg = d3.select(node).append("svg")
     .attr("width", w).attr("height", h).attr("viewBox", `0 0 ${w} ${h}`)
     .attr("role", "img").attr("aria-label", label);
+  if (node.dataset.animate) { svg.classed("enter", true); delete node.dataset.animate; }
+  return svg;
+}
+/* diagonal hatch = COVID season (a different channel from "hollow/dashed = partial coverage") */
+function covidBand(svg, x0, x1, yTop, yBot, id, labelY) {
+  const pid = "hatch-" + id;
+  svg.append("defs").append("pattern").attr("id", pid).attr("width", 6).attr("height", 6)
+    .attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")
+    .append("rect").attr("width", 2).attr("height", 6).style("fill", "var(--covid)");
+  svg.append("rect").attr("x", x0).attr("width", x1 - x0).attr("y", yTop).attr("height", yBot - yTop)
+    .attr("fill", `url(#${pid})`).style("opacity", 0.9);
+  const cx = (x0 + x1) / 2, cy = labelY == null ? yBot - 8 : labelY;
+  svg.append("text").attr("class", "hatch-lbl").attr("transform", `translate(${cx + 4},${cy}) rotate(-90)`).text("COVID");
+}
+/* a line drawn segment by segment: dashed wherever either end is "partial"; skip() breaks the line */
+function segLine(svg, data, x, y, cls, isPartial, skip = () => false) {
+  for (let i = 1; i < data.length; i++) {
+    const a = data[i - 1], c = data[i];
+    if (skip(a) || skip(c)) continue;
+    svg.append("path").attr("class", `ln ${cls}` + (isPartial(a) || isPartial(c) ? " dashed" : ""))
+      .attr("data-s", c.season).attr("d", `M${x(a)},${y(a)}L${x(c)},${y(c)}`);
+  }
+}
+/* charts inside a sticky scrollytelling frame take the frame's height */
+const fitH = (node, fallback) => (node.classList.contains("fit") && node.clientHeight > 200 ? node.clientHeight : fallback);
+
+/* ---------------------------------------------------------------- scrollytelling */
+const STORY = {};
+function stepify(node, focus, step) {
+  const svg = d3.select(node).select("svg");
+  if (svg.empty()) return;
+  svg.selectAll("[data-s]").classed("dimmed", function () { return focus ? !focus(this.dataset.s) : false; });
+  svg.selectAll("[data-show]").classed("hidden-step", function () { return !this.dataset.show.split(" ").includes(String(step)); });
+}
+function applyStep(ch) {
+  const S = STORY[ch];
+  if (!S) return;
+  if (S.onStep) S.onStep(S.i);
+  stepify(document.getElementById(S.nodeId), S.steps[S.i].focus, S.i);
+}
+function setupScrolly(ch, nodeId, steps, onStep) {
+  STORY[ch] = { i: 0, nodeId, steps, onStep };
+  const box = document.getElementById("steps-" + ch);
+  box.replaceChildren(...steps.map((st, i) => el("div", { class: "step" + (i ? "" : " active"), "data-i": i },
+    el("div", { class: "step-card" }, ...(st.num ? [el("span", { class: "num" }, st.num)] : []), el("p", {}, ...st.parts)))));
+  const mobile = matchMedia("(max-width: 900px)").matches;
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const i = +e.target.dataset.i;
+    if (STORY[ch].i === i) return;
+    STORY[ch].i = i;
+    box.querySelectorAll(".step").forEach((n) => n.classList.toggle("active", +n.dataset.i === i));
+    applyStep(ch);
+  }), { rootMargin: mobile ? "-70% 0px -22% 0px" : "-48% 0px -48% 0px" });
+  box.querySelectorAll(".step").forEach((n) => io.observe(n));
+  applyStep(ch);
 }
 
 /* ---------------------------------------------------------------- tooltip */
@@ -97,27 +166,39 @@ function showTip(evt, title, rows, note) {
   if (top < 8) top = y + 18;
   t.style.left = left + "px"; t.style.top = top + "px";
 }
-function hideTip() { tipNode().hidden = true; d3.selectAll(".hit.active").classed("active", false); }
+function hideTip() {
+  tipNode().hidden = true;
+  d3.selectAll(".hit.active").classed("active", false);
+  d3.selectAll("svg.has-pop").classed("has-pop", false).selectAll(".pop").classed("pop", false);
+}
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest || !e.target.closest(".hit")) hideTip(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 window.addEventListener("scroll", () => { if (!tipNode().hidden) hideTip(); }, { passive: true });
 
 /* Attach hover / tap / keyboard behaviour to a selection of hit targets. */
+const keyOf = (d) => (d == null ? null : typeof d !== "object" ? String(d) : d.era ? d.era + "|" + d.conf : d.team ? d.team : String(d.season));
+function pop(svgEl, k) {
+  const svg = d3.select(svgEl);
+  svg.classed("has-pop", k != null);
+  svg.selectAll("[data-k]").classed("pop", function () { return k != null && this.dataset.k === k; });
+}
 function bindTip(sel, content, onActive) {
   sel.attr("tabindex", 0)
     .on("pointerenter pointermove pointerdown", function (evt, d) {
       d3.selectAll(".hit.active").classed("active", false);
       d3.select(this).classed("active", true);
       const c = content(d); showTip(evt, c.title, c.rows, c.note);
+      pop(this.ownerSVGElement, keyOf(d));
       if (onActive) onActive(d);
     })
-    .on("pointerleave", function (evt) { if (evt.pointerType === "mouse") { hideTip(); if (onActive) onActive(null); } })
+    .on("pointerleave", function (evt) { if (evt.pointerType === "mouse") { hideTip(); pop(this.ownerSVGElement, null); if (onActive) onActive(null); } })
     .on("focus", function (evt, d) {
       d3.select(this).classed("active", true);
       const c = content(d); showTip(evt, c.title, c.rows, c.note);
+      pop(this.ownerSVGElement, keyOf(d));
       if (onActive) onActive(d);
     })
-    .on("blur", () => { hideTip(); if (onActive) onActive(null); });
+    .on("blur", function () { hideTip(); pop(this.ownerSVGElement, null); if (onActive) onActive(null); });
 }
 
 function gridY(svg, y, x0, x1, ticks, fmt) {
@@ -152,11 +233,12 @@ function panelReshuffle() {
   const last = R[R.length - 1], y2019 = R.find((d) => d.season === 2019);
   const oneIn = Math.round(100 / last.B.rate);
   setFact("title_one_in", `1 in ${oneIn}`);
-  document.title = `Musical Chairs: 1 in ${oneIn} players changed teams. What did that mean for the Big Ten?`;
+  BASE_TITLE = `Musical Chairs: 1 in ${oneIn} players changed teams. What did that mean for the Big Ten?`;
+  document.title = (current === "overview" ? "" : NAMES[current] + " · ") + BASE_TITLE;
 
   function draw(node, w) {
     const def = state.def, other = def === "A" ? "B" : "A";
-    const h = narrow(w) ? 330 : 370;
+    const h = fitH(node, narrow(w) ? 330 : 370);
     const m = { t: narrow(w) ? 44 : 52, r: narrow(w) ? 46 : 56, b: 34, l: 40 };
     const x = d3.scaleLinear().domain([2017.5, 2026.5]).range([m.l, w - m.r]);
     const y = d3.scaleLinear().domain([0, 40]).range([h - m.b, m.t]);
@@ -165,9 +247,8 @@ function panelReshuffle() {
       R.map((d) => `${d.season}: ${pct(get(d, def).rate)}`).join(", ") + ".";
     const svg = svgFor(node, w, h, alt);
 
-    svg.append("rect").attr("class", "band").attr("x", x(2020.5)).attr("width", x(2021.5) - x(2020.5))
-      .attr("y", m.t).attr("height", h - m.b - m.t);
     gridY(svg, y, m.l, w - m.r, [0, 10, 20, 30, 40], (t) => t + "%");
+    covidBand(svg, x(2020.5), x(2021.5), m.t, h - m.b, node.id);
     axisX(svg, x, h - m.b, R.map((d) => d.season), yr(w));
 
     // rule-change markers (dates supplied as context, not from the data)
@@ -181,23 +262,24 @@ function panelReshuffle() {
       const t = svg.append("text").attr("class", "lbl-2").attr("x", x(r.x) - 4).attr("y", m.t - 30).attr("text-anchor", "end");
       lines.forEach((s, i) => t.append("tspan").attr("x", x(r.x) - 4).attr("dy", i ? "1.2em" : 0).text(s));
     });
-    svg.append("text").attr("class", "lbl-2").attr("x", x(2021)).attr("y", h - m.b - 6).attr("text-anchor", "middle").text("COVID");
-
     // inactive definition as a faint reference line
     const line = (def) => d3.line().x((d) => x(d.season)).y((d) => y(get(d, def).rate));
     svg.append("path").datum(R).attr("class", "ln ghost").attr("d", line(other));
-    svg.append("path").datum(R).attr("class", "ln dii").attr("d", line(def));
+    segLine(svg, R, (d) => x(d.season), (d) => y(get(d, def).rate), "dii", (d) => get(d, def).partial);
     svg.selectAll(".pt").data(R).join("circle")
-      .attr("class", (d) => "pt " + (d.covid ? "covid" : get(d, def).partial ? "hollow dii" : "dii"))
-      .attr("cx", (d) => x(d.season)).attr("cy", (d) => y(get(d, def).rate)).attr("r", 5);
+      .attr("class", (d) => "pt " + (get(d, def).partial ? "hollow dii" : "dii")).attr("data-k", (d) => d.season).attr("data-s", (d) => d.season)
+      .attr("cx", (d) => x(d.season)).attr("cy", (d) => y(get(d, def).rate)).attr("r", 5.5);
 
     // selective direct labels: 2019 and 2026
     const lab = (d, dy, anchor = "middle", dx = 0) => svg.append("text").attr("class", "lbl-strong")
       .attr("x", x(d.season) + dx).attr("y", y(get(d, def).rate) + dy).attr("text-anchor", anchor).text(pct(get(d, def).rate));
-    lab(y2019, -12);
-    lab(last, 4, "start", 9);
-    svg.append("text").attr("class", "lbl-2").attr("x", x(last.season) + 9).attr("y", y(get(last, def).rate) + 20)
+    lab(y2019, -12).attr("data-show", "0 1 4");
+    lab(last, 4, "start", 9).attr("data-show", "4");
+    svg.append("text").attr("class", "lbl-2").attr("x", x(last.season) + 9).attr("y", y(get(last, def).rate) + 20).attr("data-show", "4")
       .attr("text-anchor", "start").text(`≈1 in ${Math.round(100 / get(last, def).rate)}`);
+    // step 1: point at the stricter count
+    svg.append("text").attr("class", "ann").attr("data-show", "1").attr("x", x(y2019.season) + 10).attr("y", y(get(y2019, other).rate) + 18)
+      .text(`${other === "A" ? "next season only" : "gap year allowed"}: ${pct(get(y2019, other).rate)}`);
     svg.append("text").attr("class", "axis-title").attr("x", m.l).attr("y", m.t - 36).text(narrow(w) ? "" : "% on a new team");
 
     // hit columns: crosshair + tooltip per season
@@ -225,7 +307,7 @@ function panelReshuffle() {
       else cross.style("display", "none");
     });
   }
-  const redraw = responsive("chart-reshuffle", draw);
+  const redraw = responsive("chart-reshuffle", (n, w) => { draw(n, w); applyStep("reshuffle"); });
 
   function words() {
     const def = state.def;
@@ -284,7 +366,7 @@ function panelRise() {
   }
 
   function drawTotal(node, w) {
-    const h = narrow(w) ? 300 : 340;
+    const h = fitH(node, narrow(w) ? 300 : 340);
     const m = { t: 30, r: 12, b: 34, l: 34 };
     const x = d3.scaleBand().domain(seasons).range([m.l, w - m.r]).paddingInner(0.25);
     const ymax = d3.max(S, (d) => d.total);
@@ -305,31 +387,34 @@ function panelRise() {
       const x0 = x(d.season) + off;
       const yL = y(d.longtime), hL = y(0) - yL;
       const top = d.newcomers === 0;
-      svg.append("path").attr("class", "bar b10").attr("d", top ? roundedTop(x0, yL, bwid, hL, 4) : `M${x0},${yL}h${bwid}v${hL}h${-bwid}Z`);
+      svg.append("path").attr("class", "bar b10").attr("data-k", d.season).attr("data-s", d.season).attr("d", top ? roundedTop(x0, yL, bwid, hL, 4) : `M${x0},${yL}h${bwid}v${hL}h${-bwid}Z`);
       if (d.newcomers) {
         const yN = y(d.longtime + d.newcomers), hN = yL - yN - 2;
-        svg.append("path").attr("class", "bar new").attr("d", roundedTop(x0, yN, bwid, hN, 4));
+        svg.append("path").attr("class", "bar new").attr("data-k", d.season).attr("data-s", d.season).attr("d", roundedTop(x0, yN, bwid, hN, 4));
       }
     });
     svg.append("text").attr("class", "lbl-2").attr("x", x(2020) + x.bandwidth() / 2).attr("y", h - m.b - 6)
       .attr("text-anchor", "middle").text("×");
     // selective labels: 2026 total, 2023
-    [2023, 2026].forEach((s) => {
+    [[2023, "1 3"], [2026, "2 3"]].forEach(([s, show]) => {
       const d = bySeason.get(s);
-      svg.append("text").attr("class", "lbl-strong").attr("x", x(s) + x.bandwidth() / 2).attr("y", y(d.total) - 6)
+      svg.append("text").attr("class", "lbl-strong").attr("data-show", show).attr("x", x(s) + x.bandwidth() / 2).attr("y", y(d.total) - 6)
         .attr("text-anchor", "middle").text(d.total);
     });
-    if (!narrow(w)) {
-      svg.append("text").attr("class", "lbl-2").attr("x", x(2026) - 6).attr("y", y(bySeason.get(2026).total) - 4)
-        .attr("text-anchor", "end").text(`${T.winner_short}: 2026 champion`);
-    }
+    svg.append("text").attr("class", "ann").attr("data-show", "3").attr("x", x(2026) - 8).attr("y", y(bySeason.get(2026).total) + 4)
+      .attr("text-anchor", "end").text(`${T.winner_short}: 2026 champion`);
+    // step 0: the 2006-2019 average
+    const avg = d3.mean(S.filter((d) => d.season <= 2019), (d) => d.total);
+    svg.append("line").attr("class", "avg-line").attr("data-show", "0").attr("x1", x(2006)).attr("x2", x(2019) + x.bandwidth())
+      .attr("y1", y(avg)).attr("y2", y(avg));
+    svg.append("text").attr("class", "ann").attr("data-show", "0").attr("x", x(2006)).attr("y", y(avg) - 8).text(`2006–19 average: ${f1(avg)} a year`);
     bindTip(svg.selectAll(".hit").data(seasons).join("rect").attr("class", "hit")
       .attr("x", (s) => x(s)).attr("width", x.step()).attr("y", m.t).attr("height", h - m.b - m.t)
       .attr("aria-label", (s) => bySeason.has(s) ? `${s}: ${bySeason.get(s).total} Big Ten tournament wins` : `${s}: no tournament`),
     (s) => {
       const d = bySeason.get(s);
       if (!d) return { title: `${s - 1}-${String(s).slice(2)}`, rows: [], note: "No NCAA tournament (COVID)." };
-      const rows = [{ key: "--bigten", value: d.longtime, label: `wins by long-time members (${d.longtime_teams} teams in field)` }];
+      const rows = [{ key: "--orange", value: d.longtime, label: `wins by long-time members (${d.longtime_teams} teams in field)` }];
       if (d.season >= 2025) rows.push({ key: "--newcomer", value: d.newcomers, label: `wins by 2024-25 newcomers (${d.newcomer_teams} teams)` });
       rows.push({ value: d.total, label: "total Big Ten wins" });
       const note = d.season < 2025 && d.newcomers_in_pac12
@@ -339,8 +424,10 @@ function panelRise() {
   }
 
   function drawPerTeam(node, w) {
-    const rowH = 26, head = 30, labW = narrow(w) ? 70 : 84;
+    const head = 30, labW = narrow(w) ? 70 : 84;
     const m = { t: 6, r: narrow(w) ? 40 : 50, b: 28, l: labW };
+    const avail = fitH(node, 0);
+    const rowH = avail ? Math.max(16, Math.min(26, (avail - m.t - m.b - eraOrder.length * head) / (eraOrder.length * confs.length))) : 26;
     const h = m.t + eraOrder.length * (head + confs.length * rowH) + m.b;
     const x = d3.scaleLinear().domain([0, 2.5]).range([m.l, w - m.r]);
     const lookup = new Map(E.map((d) => [d.era + "|" + d.conf, d]));
@@ -362,7 +449,7 @@ function panelRise() {
         const yy = y0 + head + j * rowH;
         svg.append("text").attr("class", "lbl").attr("x", m.l - 8).attr("y", yy + rowH / 2).attr("dy", "0.32em")
           .attr("text-anchor", "end").text(c);
-        svg.append("path").attr("class", "bar " + (c === "Big Ten" ? "b10" : "soft"))
+        svg.append("path").attr("class", "bar " + (c === "Big Ten" ? "b10" : "soft")).attr("data-k", e + "|" + c)
           .attr("d", roundedRight(x(0), yy + 5, x(d.wpt) - x(0), rowH - 10, 4));
         svg.append("text").attr("class", c === "Big Ten" ? "lbl-strong" : "lbl").attr("x", x(d.wpt) + 5)
           .attr("y", yy + rowH / 2).attr("dy", "0.32em").text(f2(d.wpt));
@@ -373,12 +460,18 @@ function panelRise() {
       .attr("x", 0).attr("width", w).attr("y", (d) => d.yy).attr("height", rowH)
       .attr("aria-label", (d) => `${d.conf}, ${d.era}: ${f2(d.wpt)} wins per tournament team`),
     (d) => ({ title: `${d.conf}, ${d.era.replace("-", "–")}`,
-      rows: [{ key: d.conf === "Big Ten" ? "--bigten" : "--dii-soft", value: f2(d.wpt), label: "wins per tournament team" },
+      rows: [{ key: d.conf === "Big Ten" ? "--orange" : "--dii-soft", value: f2(d.wpt), label: "wins per tournament team" },
         { value: f0(d.wins), label: "tournament wins" }, { value: f0(d.teams), label: "tournament bids (team-seasons)" }] }));
   }
 
-  const redraw = responsive("chart-rise", (n, w) => (state.rise === "total" ? drawTotal(n, w) : drawPerTeam(n, w)));
+  const redraw = responsive("chart-rise", (n, w) => { (state.rise === "total" ? drawTotal(n, w) : drawPerTeam(n, w)); applyStep("bigten"); });
   legend();
+  setRiseView = (v) => {
+    if (state.rise === v) return;
+    state.rise = v;
+    document.querySelectorAll("[data-rise]").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.rise === v)));
+    legend(); redraw();
+  };
 
   // takeaways
   const c26 = new Map(C.map((d) => [d.conf, d]));
@@ -423,7 +516,7 @@ function panelTwist() {
   chip.replaceChildren(b(`r = ${minus(f2(Tw.r))}`), ` · n = ${Tw.n} teams · p ≈ ${f2(Tw.p)}: a ${strength} pattern, not a rule. Grey lines = medians (${f1(mx)}% of points from newcomers; ${f1(my)}% wins).`);
 
   function draw(node, w) {
-    const h = Math.max(360, Math.min(520, w * 0.85));
+    const h = fitH(node, Math.max(360, Math.min(520, w * 0.85)));
     const m = { t: narrow(w) ? 50 : 34, r: 18, b: 48, l: 46 };
     const x = d3.scaleLinear().domain([0, 80]).range([m.l, w - m.r]);
     const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
@@ -456,7 +549,7 @@ function panelTwist() {
     });
 
     const dots = svg.append("g");
-    teams.forEach((d) => dots.append("circle").attr("class", "pt b10" + (d.maryland ? " md" : ""))
+    teams.forEach((d) => dots.append("circle").attr("class", "pt b10" + (d.maryland ? " md" : "")).attr("data-k", d.team).attr("data-s", d.team)
       .attr("cx", x(d.x)).attr("cy", y(d.y)).attr("r", d.maryland ? 8 : 6));
 
     // greedy label placement: try 8 positions, skip ones that overlap other labels, dots or the zone names
@@ -466,7 +559,7 @@ function panelTwist() {
     const hit = (a, c) => a.x < c.x + c.width && a.x + a.width > c.x && a.y < c.y + c.height && a.y + a.height > c.y;
     const order = [...teams].sort((a, c) => (c.maryland - a.maryland) || (c.y - a.y));
     order.forEach((d) => {
-      const t = svg.append("text").attr("class", d.maryland ? "lbl-strong" : "lbl").text(d.team);
+      const t = svg.append("text").attr("class", d.maryland ? "lbl-strong" : "lbl").attr("data-s", d.team).text(d.team);
       const bb = t.node().getBBox();
       const cx = x(d.x), cy = y(d.y), r = d.maryland ? 11 : 9;
       const base = [[r, 4, "start"], [-r, 4, "end"], [0, -r - 3, "middle"], [0, r + 12, "middle"],
@@ -488,12 +581,12 @@ function panelTwist() {
       if (ok.k > 1) {
         const lx = Math.max(ok.box.x, Math.min(cx, ok.box.x + ok.box.width));
         const ly = Math.max(ok.box.y, Math.min(cy, ok.box.y + ok.box.height));
-        svg.insert("line", "g").attr("class", "note-line").style("opacity", 0.6)
+        svg.insert("line", "g").attr("class", "note-line").attr("data-s", d.team).style("opacity", 0.6)
           .attr("x1", cx).attr("y1", cy).attr("x2", lx).attr("y2", ly);
       }
       placed.push(ok.box);
       if (d.maryland && !narrow(w)) {
-        svg.append("text").attr("class", "lbl-2").attr("x", cx + ok.dx).attr("y", cy + ok.dy + 15).attr("text-anchor", ok.a)
+        svg.append("text").attr("class", "lbl-2").attr("data-s", d.team).attr("x", cx + ok.dx).attr("y", cy + ok.dy + 15).attr("text-anchor", ok.a)
           .text(`${f1(d.x)}% newcomers · ${d.W}–${d.L}`);
       }
     });
@@ -504,7 +597,7 @@ function panelTwist() {
     (d) => ({
       title: d.full,
       rows: [
-        { key: "--bigten", value: pct(d.x), label: `of points from ${d.newcomers} newcomers (of ${d.players} players)` },
+        { key: "--orange", value: pct(d.x), label: `of points from ${d.newcomers} newcomers (of ${d.players} players)` },
         { value: pct(d.min_share), label: "of minutes from newcomers" },
         { value: `${d.W}–${d.L}`, label: `record (${pct(d.y)})` },
         { value: d.ncaa_wins, label: "NCAA tournament wins" },
@@ -513,7 +606,7 @@ function panelTwist() {
         (Math.abs(d.x - mx) < 0.5 ? ` · within 0.5 points of the median line` : ""),
     }));
   }
-  responsive("chart-twist", draw);
+  responsive("chart-twist", (n, w) => { draw(n, w); applyStep("twist"); });
 
   const md = teams.find((d) => d.maryland);
   const champ = teams.reduce((a, c) => (c.ncaa_wins > a.ncaa_wins ? c : a));
@@ -545,7 +638,7 @@ function panelCrowds() {
     `so no comparable rest-of-D-I line exists. Attendance of 0 is treated as "not recorded".`;
 
   function draw(node, w) {
-    const h = narrow(w) ? 320 : 360;
+    const h = fitH(node, narrow(w) ? 320 : 360);
     const m = { t: 22, r: narrow(w) ? 12 : 140, b: 34, l: 48 };
     const x = d3.scaleLinear().domain([2013.5, 2026.5]).range([m.l, w - m.r]);
     const y = d3.scaleLinear().domain([0, 5000]).range([h - m.b, m.t]);
@@ -553,29 +646,27 @@ function panelCrowds() {
       B10.map((d) => `${d.season} ${f0(d.median)}`).join(", ") + ". Rest of D-I: " + REST.map((d) => `${d.season} ${f0(d.median)}`).join(", ") + ".";
     const svg = svgFor(node, w, h, alt);
     svg.append("rect").attr("class", "band").attr("x", x(2013.5)).attr("width", x(2019.5) - x(2013.5)).attr("y", m.t).attr("height", h - m.b - m.t);
-    svg.append("rect").attr("class", "band").attr("x", x(2020.5)).attr("width", x(2021.5) - x(2020.5)).attr("y", m.t).attr("height", h - m.b - m.t);
     gridY(svg, y, m.l, w - m.r, [0, 1000, 2000, 3000, 4000, 5000], f0);
+    covidBand(svg, x(2020.5), x(2021.5), m.t, h - m.b, node.id, h - m.b - 34);
     const ticks = narrow(w) ? [2014, 2017, 2020, 2023, 2026] : d3.range(2014, 2027, 2);
     axisX(svg, x, h - m.b, ticks, yr(w));
     svg.append("text").attr("class", "lbl-2").attr("x", x(2016.5)).attr("y", m.t + 14).attr("text-anchor", "middle").text("partial records");
-    svg.append("text").attr("class", "lbl-2").attr("x", x(2021)).attr("y", m.t + 14).attr("text-anchor", "middle").text("COVID");
 
-    const line = d3.line().defined((d) => !d.covid && d.median != null).x((d) => x(d.season)).y((d) => y(d.median));
-    svg.append("path").datum(B10.filter((d) => d.season <= 2020)).attr("class", "ln b10 partial").attr("d", line);
-    svg.append("path").datum(B10.filter((d) => d.season >= 2020)).attr("class", "ln b10").attr("d", line);
-    svg.append("path").datum(REST).attr("class", "ln dii").attr("d", line);
+    const covid = (d) => d.covid || d.median == null;
+    segLine(svg, B10, (d) => x(d.season), (d) => y(d.median), "b10", (d) => d.partial, covid);
+    segLine(svg, REST, (d) => x(d.season), (d) => y(d.median), "dii", () => false, covid);
     const pts = (data, cls) => svg.append("g").selectAll("circle").data(data).join("circle")
-      .attr("class", (d) => "pt " + (d.covid ? "covid" : d.partial ? `hollow ${cls}` : cls))
-      .attr("cx", (d) => x(d.season)).attr("cy", (d) => y(d.median)).attr("r", 4.5);
+      .attr("class", (d) => "pt " + (d.covid ? "covid" : d.partial ? `hollow ${cls}` : cls)).attr("data-k", (d) => d.season).attr("data-s", (d) => d.season)
+      .attr("cx", (d) => x(d.season)).attr("cy", (d) => y(d.median)).attr("r", 5);
     pts(B10, "b10"); pts(REST, "dii");
 
     const lastB = B10[B10.length - 1], lastR = REST[REST.length - 1];
     const endLab = (d, text1, text2, dy) => {
-      const t = svg.append("text").attr("class", "lbl-strong");
+      const t = svg.append("text").attr("class", "lbl-strong").attr("data-show", "2 3");
       if (narrow(w)) { t.attr("x", x(d.season)).attr("y", y(d.median) + dy).attr("text-anchor", "end").text(text1); }
       else {
-        t.attr("x", x(d.season) + 10).attr("y", y(d.median)).attr("dy", "0.32em").text(text1);
-        svg.append("text").attr("class", "lbl-2").attr("x", x(d.season) + 10).attr("y", y(d.median) + 16).text(text2);
+        t.attr("x", x(d.season) + 10).attr("y", y(d.median) - 3).attr("dy", "0.32em").text(text1);
+        svg.append("text").attr("class", "lbl-2").attr("data-show", "2 3").attr("x", x(d.season) + 10).attr("y", y(d.median) + 16).text(text2);
       }
     };
     endLab(lastB, f0(lastB.median), `Big Ten (${lastB.teams} teams)`, -12);
@@ -590,7 +681,7 @@ function panelCrowds() {
       .attr("aria-label", (s) => `${s}: Big Ten median ${bS.get(s) ? f0(bS.get(s).median) : "n/a"}`),
     (s) => {
       const bb = bS.get(s), rr = rS.get(s), rows = [];
-      if (bb) rows.push({ key: "--bigten", value: f0(bb.median), label: `Big Ten long-time (${bb.teams} teams, ${f0(bb.games)} games)` });
+      if (bb) rows.push({ key: "--orange", value: f0(bb.median), label: `Big Ten long-time (${bb.teams} teams, ${f0(bb.games)} games)` });
       if (rr) rows.push({ key: "--dii", value: f0(rr.median), label: `Rest of D-I (${rr.teams} teams, ${f0(rr.games)} games)` });
       const note = s === 2021 ? "COVID season: limited or no fans; only teams with ≥5 recorded games." :
         s < 2020 ? "Partial records: few D-I games recorded attendance; no comparable rest-of-D-I line." : "";
@@ -599,7 +690,7 @@ function panelCrowds() {
       if (s) cross.style("display", null).attr("x1", x(s)).attr("x2", x(s)); else cross.style("display", "none");
     });
   }
-  responsive("chart-crowds", draw);
+  responsive("chart-crowds", (n, w) => { draw(n, w); applyStep("crowds"); });
 
   function mini(id, name) {
     const Cc = C.callouts[name];
@@ -618,6 +709,7 @@ function panelCrowds() {
       const yt = y.ticks(4).filter((t) => t <= top);
       gridY(svg, y, m.l, w - m.r, yt, d3.format("~s"));
       axisX(svg, x, h - m.b, [2014, 2018, 2022, 2026], yr(w));
+      covidBand(svg, x(2020.5), x(2021.5), y(Cc.capacity) + 6, h - m.b, node.id);
       svg.append("line").attr("class", "cap-line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", y(Cc.capacity)).attr("y2", y(Cc.capacity));
       svg.append("text").attr("class", "lbl-2").attr("x", m.l + 4).attr("y", y(Cc.capacity) - 5).text(`capacity ${f0(Cc.capacity)}`);
       const bySea = new Map(ser.map((d) => [d.season, d]));
@@ -625,7 +717,7 @@ function panelCrowds() {
       const line = d3.line().defined((d) => d.median != null && !d.covid).x((d) => x(d.season)).y((d) => y(d.median));
       svg.append("path").datum(valid).attr("class", "ln b10").attr("d", line);
       svg.append("g").selectAll("circle").data(valid.filter((d) => d.median != null)).join("circle")
-        .attr("class", (d) => "pt " + (d.covid ? "covid" : "b10" + (name === "Maryland" && d.season === 2026 ? " md" : "")))
+        .attr("class", (d) => "pt " + (d.covid ? "covid" : "b10" + (name === "Maryland" && d.season === 2026 ? " md" : ""))).attr("data-k", (d) => d.season)
         .attr("cx", (d) => x(d.season)).attr("cy", (d) => y(d.median)).attr("r", (d) => (name === "Maryland" && d.season === 2026 ? 6 : 4.5));
       const last = valid[valid.length - 1];
       svg.append("text").attr("class", "lbl-strong").attr("x", x(last.season)).attr("y", y(last.median) + (last.median / Cc.capacity > 0.85 ? 26 : -12))
@@ -636,7 +728,7 @@ function panelCrowds() {
         .attr("aria-label", (d) => `${name} ${d.season}: ${d.median == null ? "not recorded" : f0(d.median)}`),
       (d) => ({ title: `${name}, ${d.season - 1}-${String(d.season).slice(2)}`,
         rows: d.median == null ? [{ value: "—", label: "no recorded home attendance" }] :
-          [{ key: "--bigten", value: f0(d.median), label: `median home crowd (${d.games} games)` },
+          [{ key: "--orange", value: f0(d.median), label: `median home crowd (${d.games} games)` },
             { value: pct(100 * d.median / Cc.capacity), label: "of last listed capacity" }],
         note: d.covid ? "COVID season: limited or no fans." : "" }));
     });
@@ -728,11 +820,14 @@ function panelTraps() {
     const bN = el("button", { type: "button", "aria-pressed": "false" }, "Naive");
     const bC = el("button", { type: "button", "aria-pressed": "true" }, "Careful");
     const seg = el("div", { class: "seg", role: "group", "aria-label": "Naive or careful" }, bN, bC);
-    const big = el("p", { class: "big", "aria-live": "polite" });
+    const side = (k) => el("div", { class: "side side-" + k },
+      el("div", { class: "tag" }, k), el("div", { class: "v" }, t[k].big));
+    const sN = side("naive"), sC = side("careful");
+    const score = el("div", { class: "score" }, sN, sC);
     const lab = el("p", { class: "big-label" });
-    const ex = el("p", { class: "explain" });
+    const ex = el("p", { class: "explain", "aria-live": "polite" });
     const mini = el("div", { class: "mini chart", id: "mini-" + t.id });
-    card.append(h, seg, big, lab, ex);
+    card.append(h, seg, score, lab, ex);
     if (t.mini) card.append(mini);
     wrap.append(card);
     let redraw = null;
@@ -741,7 +836,8 @@ function panelTraps() {
       card.dataset.state = s;
       bN.setAttribute("aria-pressed", String(s === "naive"));
       bC.setAttribute("aria-pressed", String(s === "careful"));
-      big.textContent = t[s].big; lab.textContent = t[s].label; ex.textContent = t[s].text;
+      sN.classList.toggle("on", s === "naive"); sC.classList.toggle("on", s === "careful");
+      lab.textContent = `${s === "naive" ? "Naive" : "Careful"}: ${t[s].big}, ${t[s].label}`; ex.textContent = t[s].text;
       if (redraw) redraw();
     };
     bN.addEventListener("click", () => set("naive"));
@@ -789,7 +885,7 @@ function panelTraps() {
     const bwid = Math.min(24, x.bandwidth());
     cov.forEach((d) => {
       const used = d.season >= firstShown - 1;
-      svg.append("path").attr("class", "bar " + (s === "careful" && !used ? "bad" : "dii"))
+      svg.append("path").attr("class", "bar " + (s === "careful" && !used ? "bad" : "dii")).attr("data-k", d.season)
         .attr("d", roundedTop(x(d.season) + (x.bandwidth() - bwid) / 2, y(d.box_pct), bwid, y(0) - y(d.box_pct), 3));
     });
     if (s === "careful") {
@@ -806,6 +902,363 @@ function panelTraps() {
   }
 }
 
+/* =================================================================== OVERVIEW */
+function overview() {
+  const R = D.reshuffle, last = R[R.length - 1], r19 = R.find((d) => d.season === 2019);
+  const S = D.rise.split, s26 = S.find((d) => d.season === 2026);
+  const big = D.rise.conf_2026.find((d) => d.conf === "Big Ten");
+  const mostWins = D.rise.conf_2026.every((d) => d.conf === "Big Ten" || d.wins < big.wins);
+  const B = D.crowds.bigten, RE = D.crowds.rest;
+  const b20 = B.find((d) => d.season === 2020), b26 = B.find((d) => d.season === 2026);
+  const r20 = RE.find((d) => d.season === 2020), r26 = RE.find((d) => d.season === 2026);
+  const bChg = 100 * (b26.median / b20.median - 1), rChg = 100 * (r26.median / r20.median - 1);
+
+  document.getElementById("metaline").textContent =
+    `ncaa_wbb · ${R[0].season}–${last.season} · n = ${f0(last.B.n)} returning players`;
+
+  const tile = (num, small, n, lab) => {
+    const numEl = el("div", { class: "num" }, el("span", { "data-final": num, "aria-hidden": "true" }, num), el("span", { class: "sr" }, num));
+    if (small) numEl.append(el("small", {}, small));
+    return el("div", { class: "tile" }, numEl, el("p", { class: "lab" }, lab), el("p", { class: "n" }, n));
+  };
+  document.getElementById("tiles").replaceChildren(
+    tile(`${f0(last.B.rate)}%`, "", `n = ${f0(last.B.n)} returning players · ${sLab(last.season)}`,
+      `of returning D-I players were on a new team in ${sLab(last.season)}, up from ${f0(r19.B.rate)}% in ${sLab(2019)}.`),
+    tile(String(big.wins), "", `n = ${big.teams} Big Ten teams in the 2026 field`,
+      `NCAA tournament wins for the Big Ten in 2026${mostWins ? ", the most of any conference" : ""}.`),
+    tile(signedPct(bChg), `vs ${signedPct(rChg)}`, `n = ${b26.teams} Big Ten + ${r26.teams} other home teams`,
+      `growth in typical Big Ten home crowds, ${sLab(2020)} → ${sLab(2026)}, against ${signedPct(rChg)} for the rest of D-I.`),
+  );
+  heroDots(R);
+
+  const Tw = D.twist;
+  const cards = [
+    { tab: "reshuffle", n: 1, ttl: "The reshuffle", one: `${pct(r19.B.rate)} → ${pct(last.B.rate)} of returning players on a new team.`, draw: miniReshuffle },
+    { tab: "bigten", n: 2, ttl: "The Big Ten's moment", one: `${s26.total} NCAA tournament wins in 2026: ${s26.longtime} by long-time members, ${s26.newcomers} by newcomers.`, draw: miniRise },
+    { tab: "twist", n: 3, ttl: "The twist", one: `More newcomers, fewer wins? A weak pattern (r = ${minus(f2(Tw.r))}, n = ${Tw.n}).`, draw: miniTwist },
+    { tab: "crowds", n: 4, ttl: "The crowds", one: `Same teams: Big Ten ${f0(b20.median)} → ${f0(b26.median)}; rest of D-I ${f0(r20.median)} → ${f0(r26.median)}.`, draw: miniCrowds },
+  ];
+  const wrap = document.getElementById("ov-cards");
+  cards.forEach((c) => {
+    const chart = el("div", { class: "chart", id: "ov-" + c.tab });
+    wrap.append(el("a", { class: "toc-row", href: "#" + c.tab },
+      el("span", { class: "toc-n" }, String(c.n).padStart(2, "0")),
+      el("div", {}, el("p", { class: "toc-t" }, c.ttl), el("p", { class: "toc-one" }, c.one), el("span", { class: "toc-go" }, "Read chapter →")),
+      chart));
+    responsive(chart.id, c.draw);
+  });
+
+  function frame(node, w, label) {
+    const h = 112;
+    const svg = svgFor(node, w, h, label);
+    return { svg, h };
+  }
+  function miniReshuffle(node, w) {
+    const { svg, h } = frame(node, w, `Mini line chart: share of returning players on a new team, ${R.map((d) => `${d.season} ${pct(d.B.rate)}`).join(", ")}.`);
+    const x = d3.scaleLinear().domain([R[0].season, last.season]).range([8, w - 56]);
+    const y = d3.scaleLinear().domain([0, 40]).range([h - 18, 8]);
+    svg.append("line").attr("class", "axis-line").attr("x1", 0).attr("x2", w - 50).attr("y1", h - 18).attr("y2", h - 18);
+    svg.append("path").datum(R).attr("class", "ln dii").attr("d", d3.line().x((d) => x(d.season)).y((d) => y(d.B.rate)));
+    svg.append("circle").attr("class", "pt dii").attr("cx", x(last.season)).attr("cy", y(last.B.rate)).attr("r", 5);
+    svg.append("text").attr("class", "lbl-strong").attr("x", x(last.season) + 9).attr("y", y(last.B.rate) + 5).text(pct(last.B.rate));
+    svg.append("text").attr("class", "tick-label").attr("x", 8).attr("y", h - 2).text(R[0].season);
+    svg.append("text").attr("class", "tick-label").attr("x", x(last.season)).attr("y", h - 2).attr("text-anchor", "middle").text(last.season);
+  }
+  function miniRise(node, w) {
+    const { svg, h } = frame(node, w, `Mini column chart: Big Ten NCAA tournament wins per season, ${S.map((d) => `${d.season} ${d.total}`).join(", ")}.`);
+    const seasons = d3.range(2006, 2027);
+    const x = d3.scaleBand().domain(seasons).range([0, w - 30]).paddingInner(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(S, (d) => d.total)]).range([h - 18, 10]);
+    const bw = Math.min(14, x.bandwidth());
+    S.forEach((d) => {
+      const x0 = x(d.season) + (x.bandwidth() - bw) / 2;
+      svg.append("path").attr("class", "bar b10").attr("d", d.newcomers ? `M${x0},${y(d.longtime)}h${bw}V${y(0)}h${-bw}Z` : roundedTop(x0, y(d.longtime), bw, y(0) - y(d.longtime), 3));
+      if (d.newcomers) svg.append("path").attr("class", "bar new").attr("d", roundedTop(x0, y(d.total), bw, y(d.longtime) - y(d.total) - 2, 3));
+    });
+    svg.append("line").attr("class", "axis-line").attr("x1", 0).attr("x2", w - 30).attr("y1", h - 18).attr("y2", h - 18);
+    svg.append("text").attr("class", "lbl-strong").attr("x", x(2026) + x.bandwidth() / 2 + 8).attr("y", y(s26.total) + 4).text(s26.total);
+    svg.append("text").attr("class", "tick-label").attr("x", 0).attr("y", h - 2).text(2006);
+    svg.append("text").attr("class", "tick-label").attr("x", x(2026) + x.bandwidth() / 2).attr("y", h - 2).attr("text-anchor", "middle").text(2026);
+  }
+  function miniTwist(node, w) {
+    const { svg, h } = frame(node, w, `Mini scatter plot of ${Tw.n} Big Ten teams: share of points from newcomers vs win %. r = ${f2(Tw.r)}.`);
+    const x = d3.scaleLinear().domain([0, 80]).range([6, w - 6]);
+    const y = d3.scaleLinear().domain([0, 100]).range([h - 6, 6]);
+    svg.append("line").attr("class", "median-line").attr("x1", x(Tw.median_x)).attr("x2", x(Tw.median_x)).attr("y1", 2).attr("y2", h - 2);
+    svg.append("line").attr("class", "median-line").attr("x1", 2).attr("x2", w - 2).attr("y1", y(Tw.median_y)).attr("y2", y(Tw.median_y));
+    Tw.teams.forEach((d) => svg.append("circle").attr("class", "pt b10" + (d.maryland ? " md" : ""))
+      .attr("cx", x(d.x)).attr("cy", y(d.y)).attr("r", d.maryland ? 6 : 4.5));
+    const md = Tw.teams.find((d) => d.maryland);
+    svg.append("text").attr("class", "lbl-strong").attr("x", x(md.x) + 10).attr("y", y(md.y) + 4).text("Maryland");
+  }
+  function miniCrowds(node, w) {
+    const main = (arr) => arr.filter((d) => d.season >= 2020 && !d.covid);
+    const { svg, h } = frame(node, w, `Mini line chart: median home crowd, same teams. Big Ten ${main(B).map((d) => `${d.season} ${f0(d.median)}`).join(", ")}; rest of D-I ${main(RE).map((d) => `${d.season} ${f0(d.median)}`).join(", ")}.`);
+    const x = d3.scaleLinear().domain([2020, 2026]).range([8, w - 56]);
+    const y = d3.scaleLinear().domain([0, 5000]).range([h - 18, 8]);
+    svg.append("line").attr("class", "axis-line").attr("x1", 0).attr("x2", w - 50).attr("y1", h - 18).attr("y2", h - 18);
+    const line = d3.line().defined((d) => d.season !== 2021).x((d) => x(d.season)).y((d) => y(d.median));
+    svg.append("path").datum(main(RE)).attr("class", "ln dii").attr("d", line);
+    svg.append("path").datum(main(B)).attr("class", "ln b10").attr("d", line);
+    svg.append("text").attr("class", "lbl-strong").attr("x", x(2026) + 8).attr("y", y(b26.median) + 5).text(f0(b26.median));
+    svg.append("text").attr("class", "lbl-strong").attr("x", x(2026) + 8).attr("y", y(r26.median) + 5).text(f0(r26.median));
+    svg.append("text").attr("class", "tick-label").attr("x", 8).attr("y", h - 2).text(2020);
+    svg.append("text").attr("class", "tick-label").attr("x", x(2026)).attr("y", h - 2).attr("text-anchor", "middle").text(2026);
+  }
+}
+
+function countUpTiles() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".tile .num [data-final]").forEach((n) => {
+    const final = n.dataset.final, m = final.match(/^([+−]?)(\d+)(%?)$/);
+    if (!m) return;
+    const target = +m[2], t0 = performance.now(), dur = 900;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      n.textContent = p < 1 ? `${m[1]}${Math.round(target * e)}${m[3]}` : final;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+/* small mono captions with n and data notes, all from the data */
+function metaCaptions() {
+  const R = D.reshuffle, S = D.rise.split, Tw = D.twist, B = D.crowds.bigten, RE = D.crowds.rest;
+  const nB = R.map((d) => d.B.n);
+  const field = S.map((d) => d.longtime_teams + d.newcomer_teams);
+  const b26 = B.find((d) => d.season === 2026), r26 = RE.find((d) => d.season === 2026);
+  const set = (id, t) => (document.getElementById(id).textContent = t);
+  set("meta-reshuffle", `n = ${f0(d3.min(nB))}–${f0(d3.max(nB))} returning D-I players per season · D-I teams only · teams with ≥ 90% box-score coverage · hollow = partial coverage · source: outputs/tables/p2_transfer_rates.csv`);
+  set("meta-bigten", `n = ${S.length} tournaments (none in 2020) · Big Ten teams in the field: ${d3.min(field)}–${d3.max(field)} per season · conference at game time · source: p1_big_ten_split.csv, p1_eras.csv`);
+  set("meta-twist", `n = ${Tw.n} teams · 2025-26 · Pearson r = ${minus(f2(Tw.r))} · Spearman rho = ${minus(f2(Tw.spearman))} · permutation p = ${d3.format(".3f")(Tw.p)} · source: p3_big_ten_2026_teams.csv`);
+  set("meta-crowds", `n = ${b26.teams} Big Ten + ${r26.teams} other home teams (same every season) · ${f0(b26.games + r26.games)} recorded home games in 2025-26 · attendance 0 = not recorded · source: p4_crowds_same_teams.csv`);
+}
+
+/* =================================================================== HERO: one dot ≈ 10 players */
+function heroDots(R) {
+  const PER = 10;
+  const pick = { 2019: R.find((d) => d.season === 2019), 2026: R.find((d) => d.season === 2026) };
+  const maxDots = Math.round(d3.max(Object.values(pick), (d) => d.B.n) / PER);
+  // fixed pseudo-random order so the same seats "change hands" each time
+  const order = d3.range(maxDots);
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = order.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
+  const rank = new Map(order.map((v, i) => [v, i]));
+
+  function caption() {
+    const p = pick[state.hero];
+    document.getElementById("hero-pct").textContent = pct(p.B.rate);
+    document.getElementById("hero-sub").textContent = `of returning D-I players were on a new team in ${sLab(p.season)}`;
+    document.getElementById("hero-cap").textContent =
+      `Each dot ≈ ${PER} returning D-I players (${f0(p.B.n)} in ${sLab(p.season)}). Filled dots changed teams (${f0(p.B.moved)}), counting players who sat out a year.`;
+  }
+  function draw(node, w) {
+    const p = pick[state.hero];
+    const n = Math.round(p.B.n / PER), on = Math.round(p.B.moved / PER);
+    const gap = w < 420 ? 12 : 14, r = gap * 0.36;
+    const cols = Math.floor((w - 4) / gap), rows = Math.ceil(maxDots / cols);
+    const h = rows * gap + 4;
+    const svg = svgFor(node, w, h, `Dot chart. Each dot is about ${PER} returning players; ${pct(p.B.rate)} changed teams in ${sLab(p.season)} (${f0(p.B.moved)} of ${f0(p.B.n)}).`);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    svg.selectAll("circle").data(d3.range(maxDots)).join("circle")
+      .attr("class", "dot off").attr("r", r)
+      .attr("cx", (i) => (i % cols) * gap + gap / 2 + 2).attr("cy", (i) => Math.floor(i / cols) * gap + gap / 2 + 2)
+      .style("opacity", (i) => (i < n ? 1 : 0.15))
+      .each(function (i) {
+        const lit = i < n && rank.get(i) < maxDots && order.filter((v) => v < n).indexOf(i) < on;
+        const node = this;
+        if (reduce) { node.setAttribute("class", "dot " + (lit ? "on" : "off")); return; }
+        setTimeout(() => node.setAttribute("class", "dot " + (lit ? "on" : "off")), 120 + (rank.get(i) % 60) * 14);
+      });
+  }
+  caption();
+  const redraw = responsive("hero-dots", draw);
+  document.querySelectorAll("[data-hero]").forEach((btn) => btn.addEventListener("click", () => {
+    state.hero = +btn.dataset.hero;
+    document.querySelectorAll("[data-hero]").forEach((o) => o.setAttribute("aria-pressed", String(o === btn)));
+    caption(); redraw();
+  }));
+}
+
+/* =================================================================== STEP TEXT (all numbers from the data) */
+function stories() {
+  const R = D.reshuffle, at = (s) => R.find((d) => d.season === s);
+  setupScrolly("reshuffle", "chart-reshuffle", [
+    { num: pct(at(2019).B.rate), focus: (s) => +s <= 2019,
+      parts: [`In ${sLab(2019)}, `, b(`${f0(at(2019).B.moved)} of ${f0(at(2019).B.n)}`), ` returning Division I players were on a different team than the season before.`] },
+    { num: `${pct(at(2019).A.rate)} vs ${pct(at(2019).B.rate)}`, focus: (s) => +s <= 2019,
+      parts: [`Before 2021, most players who transferred had to sit out a year. Count only players who switched the very next season and ${sLab(2019)} shrinks to `, b(pct(at(2019).A.rate)), `. The faint line shows that stricter count; we use the one that allows a gap year.`] },
+    { num: pct(at(2022).B.rate), focus: (s) => +s <= 2022,
+      parts: [`${sLab(2021)} was the COVID season (hatched), with an extra year of eligibility: ${pct(at(2021).B.rate)}. After the April 2021 one-time transfer exception, the share reached `, b(pct(at(2022).B.rate)), ` in ${sLab(2022)}.`] },
+    { num: pct(at(2025).B.rate), focus: (s) => +s <= 2025,
+      parts: [`The April 2024 rule allowed unlimited transfers with immediate eligibility. In ${sLab(2025)} the share was `, b(pct(at(2025).B.rate)), `.`] },
+    { num: pct(at(2026).B.rate), focus: null,
+      parts: [`By ${sLab(2026)}: `, b(`${f0(at(2026).B.moved)} of ${f0(at(2026).B.n)}`), ` returning players had changed teams, about 1 in ${Math.round(100 / at(2026).B.rate)}. The rule changes line up in time; the chart can't show they caused it.`] },
+  ]);
+
+  const S = D.rise.split, by = (s) => S.find((d) => d.season === s), C = D.rise.conf_2026, T = D.rise.title_2026, E = D.rise.eras;
+  const big = C.find((d) => d.conf === "Big Ten"), others = C.filter((d) => d.conf !== "Big Ten").sort((a, c) => c.wins - a.wins);
+  const better = C.filter((d) => d.conf !== "Big Ten" && d.wpt > big.wpt).sort((a, c) => c.wpt - a.wpt);
+  const eB = (e) => E.find((d) => d.era === e && d.conf === "Big Ten");
+  const mid = [2021, 2022, 2023, 2024].map(by);
+  setupScrolly("bigten", "chart-rise", [
+    { num: `${f1(d3.mean(S.filter((d) => d.season <= 2019), (d) => d.total))} a year`, focus: (s) => +s <= 2019,
+      parts: [`From 2006 to 2019 the Big Ten averaged `, b(`${f1(d3.mean(S.filter((d) => d.season <= 2019), (d) => d.total))} NCAA tournament wins a year`), ` (dotted line).`] },
+    { num: mid.map((d) => d.total).join(", "), focus: (s) => +s >= 2021 && +s <= 2024,
+      parts: [`From 2021 to 2024 that roughly doubled: `, b(mid.map((d) => d.total).join(", ")), ` wins, all by teams that were already members.`] },
+    { num: `${by(2025).newcomers} and ${by(2026).newcomers}`, focus: (s) => +s >= 2025,
+      parts: [`In 2024-25, UCLA, USC, Oregon and Washington joined from the Pac-12 (amber). They won `, b(`${by(2025).newcomers} games in 2025 and ${by(2026).newcomers} in 2026`), `; as Pac-12 members they had won up to ${d3.max(S, (d) => d.newcomers_in_pac12)} a year.`] },
+    { num: `${big.wins} wins`, focus: null,
+      parts: [`2026: `, b(`${big.wins} wins, the most of any conference`), ` (${others.slice(0, 2).map((d) => `${d.conf} ${d.wins}`).join(", ")}). Long-time members won ${by(2026).longtime}, and ${T.winner_short} won the title, ${T.winner_pts}–${T.loser_pts} over ${T.loser_short}.`] },
+    { num: `${f2(big.wpt)} per team`, focus: null,
+      parts: [`Deepest, not best: the Big Ten had ${big.teams} teams in the 2026 field, but won `, b(`${f2(big.wpt)} games per team`), `, behind ${better.map((d) => `${d.conf} (${f2(d.wpt)})`).join(" and ")}. Per team it rose from ${f2(eB("2006-2019").wpt)} (2006–19) to ${f2(eB("2023-2026").wpt)} (2023–26).`] },
+  ], (i) => setRiseView(i === 4 ? "perteam" : "total"));
+
+  const Tw = D.twist, mx = Tw.median_x, my = Tw.median_y;
+  const zone = (d) => (d.x > mx ? "Reloaded" : "Homegrown") + " & " + (d.y > my ? "rolling" : "rebuilding");
+  const inZone = (z) => Tw.teams.filter((d) => zone(d) === z).sort((a, c) => c.y - a.y);
+  const team = (n) => Tw.teams.find((d) => d.team === n);
+  const md = Tw.teams.find((d) => d.maryland), champ = Tw.teams.reduce((a, c) => (c.ncaa_wins > a.ncaa_wins ? c : a));
+  const hr = inZone("Homegrown & rolling"), rr = inZone("Reloaded & rebuilding"), rl = inZone("Reloaded & rolling");
+  const strength = Math.abs(Tw.r) < 0.3 ? "very weak" : Math.abs(Tw.r) < 0.5 ? "weak" : "moderate";
+  setupScrolly("twist", "chart-twist", [
+    { focus: null, parts: [`Each dot is a Big Ten team in ${sLab(2026)}. Further right: more of its points came from first-year transfers. Higher: more wins. The grey lines mark the median team (${f1(mx)}% and ${f1(my)}%).`] },
+    { num: `Homegrown & rolling: ${hr.length}`, focus: (n) => zone(team(n)) === "Homegrown & rolling",
+      parts: [b(hr.map((d) => d.team).join(", ")), ` relied less on newcomers and won more than the median team.`] },
+    { num: `Reloaded & rebuilding: ${rr.length}`, focus: (n) => zone(team(n)) === "Reloaded & rebuilding",
+      parts: [b(rr.map((d) => d.team).join(", ")), ` leaned hardest on newcomers and won less.`] },
+    { num: `${champ.team}: ${champ.W}–${champ.L}`, focus: (n) => n === champ.team,
+      parts: [`${champ.team} won the national title with `, b(`${pct(champ.x)} of its points from newcomers`), `: mostly a returning core.`] },
+    { num: `Maryland: ${pct(md.x)}`, focus: (n) => n === md.team,
+      parts: [`Maryland got `, b(`${pct(md.x)} of its points from ${md.newcomers} newcomers`), ` and went ${md.W}–${md.L}, one of only ${rl.length} teams that were "reloaded & rolling".`] },
+    { num: `r = ${minus(f2(Tw.r))}`, focus: null,
+      parts: [`Overall the pattern is `, b(strength), ` (r = ${minus(f2(Tw.r))}, n = ${Tw.n}, p ≈ ${f2(Tw.p)}). It describes one season, and it can't show cause: struggling teams may also recruit more transfers.`] },
+  ]);
+
+  const B = D.crowds.bigten, RE = D.crowds.rest, bAt = (s) => B.find((d) => d.season === s), rAt = (s) => RE.find((d) => d.season === s);
+  const part = B.filter((d) => d.partial);
+  const rec = D.traps.attendance_series.filter((d) => d.season >= 2014 && d.season <= 2019);
+  const io = D.crowds.callouts.Iowa, mdc = D.crowds.callouts.Maryland, ioL = io.series[io.series.length - 1], mdL = mdc.series[mdc.series.length - 1];
+  setupScrolly("crowds", "chart-crowds", [
+    { num: "2014–2019", focus: (s) => +s <= 2019,
+      parts: [`Only ${f0(d3.min(rec, (d) => d.recorded))}–${f0(d3.max(rec, (d) => d.recorded))}% of D-I games recorded a crowd in these years, so we follow the same ${part[0].teams} long-time Big Ten teams (dashed): `, b(`${f0(d3.min(part, (d) => d.median))}–${f0(d3.max(part, (d) => d.median))} a game`), `.`] },
+    { num: "COVID", focus: (s) => +s === 2021,
+      parts: [`${sLab(2021)}: most games had few or no fans. Typical crowds fell to `, b(`${f0(bAt(2021).median)} (Big Ten) and ${f0(rAt(2021).median)} (rest)`), `.`] },
+    { num: `${signedPct(100 * (bAt(2026).median / bAt(2020).median - 1))} vs ${signedPct(100 * (rAt(2026).median / rAt(2020).median - 1))}`, focus: (s) => +s >= 2020 && +s !== 2021,
+      parts: [`From ${sLab(2020)} to ${sLab(2026)}, the same ${bAt(2026).teams} Big Ten teams went from `, b(`${f0(bAt(2020).median)} to ${f0(bAt(2026).median)}`), `; the other ${rAt(2026).teams} teams from ${f0(rAt(2020).median)} to ${f0(rAt(2026).median)}.`] },
+    { focus: null,
+      parts: [`Below, two arenas: Iowa drew `, b(`${f0(ioL.median)} a game, ${pct(100 * ioL.median / io.capacity)} of its listed capacity`), `; Maryland drew ${f0(mdL.median)}, ${pct(100 * mdL.median / mdc.capacity)} of a ${f0(mdc.capacity)}-seat arena.`] },
+  ]);
+}
+
+/* =================================================================== TABS */
+const TABS = ["overview", "reshuffle", "bigten", "twist", "crowds", "traps"];
+const ALL = [...TABS, "how"];
+const NAMES = { overview: "Overview", reshuffle: "Reshuffle", bigten: "Big Ten", twist: "Twist", crowds: "Crowds", traps: "Traps", how: "How this was made" };
+let current = "overview";
+let BASE_TITLE = document.title;
+let onePage = false;
+
+function setScrollPad() {
+  const tb = document.querySelector(".masthead").offsetHeight;
+  const root = document.documentElement.style;
+  root.scrollPaddingTop = (tb + 8) + "px";
+  root.setProperty("--tb", tb + "px");
+}
+
+function show(id, opts = {}) {
+  if (!ALL.includes(id)) id = "overview";
+  current = id;
+  hideTip();
+  document.querySelectorAll('[role="tab"]').forEach((t) => {
+    const on = t.dataset.tab === id;
+    t.setAttribute("aria-selected", String(on));
+    t.tabIndex = on || (id === "how" && t.dataset.tab === "overview") ? 0 : -1;
+    if (on) {
+      t.scrollIntoView({ inline: "center", block: "nearest" });
+      if (opts.focusTab) t.focus({ preventScroll: true });
+    }
+  });
+  document.title = (id === "overview" ? "" : NAMES[id] + " · ") + BASE_TITLE;
+  if (onePage) {
+    if (opts.scroll !== false) document.getElementById("panel-" + id).scrollIntoView({ block: "start" });
+    return;
+  }
+  ALL.forEach((p) => (document.getElementById("panel-" + p).hidden = p !== id));
+  if (opts.scroll !== false) window.scrollTo({ top: 0 });
+  requestAnimationFrame(() => {
+    const panel = document.getElementById("panel-" + id);
+    if (D) { animateCharts(panel); if (id === "overview") countUpTiles(); }
+    redrawVisible();
+  });
+}
+
+function go(id, focusTab) {
+  if (location.hash === "#" + id) show(id, { focusTab });
+  else { pendingFocus = focusTab; location.hash = id; }
+}
+let pendingFocus = false;
+
+function setOnePage(on) {
+  onePage = on;
+  document.body.classList.toggle("onepage", on);
+  document.getElementById("onepage").setAttribute("aria-pressed", String(on));
+  document.getElementById("onepage").textContent = on ? "Show as tabs" : "Read as one page";
+  ALL.forEach((p) => (document.getElementById("panel-" + p).hidden = on ? false : p !== current));
+  try { sessionStorage.setItem("onepage", on ? "1" : "0"); } catch (e) { /* private mode */ }
+  redrawVisible();
+  setScrollPad();
+  if (on) document.getElementById("panel-" + current).scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0 });
+}
+
+function pagers() {
+  document.querySelectorAll("[data-pager]").forEach((p) => {
+    const id = p.dataset.pager;
+    const order = [...TABS, "how"];
+    const i = order.indexOf(id);
+    const prev = order[i - 1], next = order[i + 1];
+    const kids = [];
+    if (prev) kids.push(el("a", { class: "prev", href: "#" + prev }, "← Previous"));
+    if (next) kids.push(el("a", { class: "next", href: "#" + next }, `Next: ${NAMES[next]} →`));
+    else kids.push(el("a", { class: "next", href: "#overview" }, "Back to the overview ↑"));
+    p.replaceChildren(...kids);
+  });
+}
+
+function initTabs() {
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  tabs.forEach((t) => t.addEventListener("click", () => go(t.dataset.tab, false)));
+  document.getElementById("tablist").addEventListener("keydown", (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    let j = null;
+    if (e.key === "ArrowRight") j = (i + 1) % tabs.length;
+    else if (e.key === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = tabs.length - 1;
+    if (j === null) return;
+    e.preventDefault();
+    tabs[j].focus();
+    go(tabs[j].dataset.tab, true);
+  });
+  window.addEventListener("hashchange", () => { show(location.hash.slice(1), { focusTab: pendingFocus }); pendingFocus = false; });
+  document.getElementById("onepage").addEventListener("click", () => setOnePage(!onePage));
+
+  window.addEventListener("resize", setScrollPad);
+  // printing: show everything, draw every chart first
+  window.addEventListener("beforeprint", () => { if (!onePage) { document.body.dataset.printTemp = "1"; setOnePage(true); } });
+  window.addEventListener("afterprint", () => { if (document.body.dataset.printTemp) { delete document.body.dataset.printTemp; setOnePage(false); } });
+  pagers();
+  setScrollPad();
+  let stored = false;
+  try { stored = sessionStorage.getItem("onepage") === "1"; } catch (e) { /* ignore */ }
+  current = ALL.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  if (stored) setOnePage(true);
+  show(current, { scroll: false });
+}
+
 /* =================================================================== boot */
 function footer() {
   document.querySelectorAll('[data-link="repo"]').forEach((a) => (a.href = CONFIG.repo));
@@ -813,19 +1266,26 @@ function footer() {
   setFact("foot_games", f0(D.meta.total_games));
 }
 
+initTabs();   // tabs work even before the data arrives
+
 fetch("data/site.json")
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((data) => {
     D = data;
     footer();
+    overview();
+    metaCaptions();
+    if (current === "overview" && !onePage) countUpTiles();
     panelReshuffle();
     panelRise();
     panelTwist();
     panelCrowds();
     panelTraps();
+    stories();
+    requestAnimationFrame(redrawVisible);
   })
   .catch((err) => {
     console.error(err);
-    document.getElementById("main").prepend(el("p", { class: "noscript" },
+    document.getElementById("tabpanels").prepend(el("p", { class: "noscript" },
       "The chart data could not be loaded. If you opened index.html directly from your disk, run `python3 -m http.server` inside the docs folder and open http://localhost:8000 instead."));
   });
