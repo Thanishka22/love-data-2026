@@ -286,7 +286,7 @@ function panelReshuffle() {
     svg.append("text").attr("class", "lbl-2").attr("x", x(last.season) + 9).attr("y", y(get(last, def).rate) + 20).attr("data-show", "4")
       .attr("text-anchor", "start").text(`≈1 in ${Math.round(100 / get(last, def).rate)}`);
     // step 1: point at the stricter count
-    svg.append("text").attr("class", "ann").attr("data-show", "1").attr("x", x(y2019.season) + 10).attr("y", y(get(y2019, other).rate) + 18)
+    svg.append("text").attr("class", "ann").attr("data-show", "1").attr("x", x(2020.5) - 8).attr("y", y(get(y2019, other).rate) + 18).attr("text-anchor", "end")
       .text(`${other === "A" ? "next season only" : "gap year allowed"}: ${pct(get(y2019, other).rate)}`);
     svg.append("text").attr("class", "axis-title").attr("x", m.l).attr("y", m.t - 36).text(narrow(w) ? "" : "% on a new team");
 
@@ -415,7 +415,8 @@ function panelRise() {
     const avg = d3.mean(S.filter((d) => d.season <= 2019), (d) => d.total);
     svg.append("line").attr("class", "avg-line").attr("data-show", "0").attr("x1", x(2006)).attr("x2", x(2019) + x.bandwidth())
       .attr("y1", y(avg)).attr("y2", y(avg));
-    svg.append("text").attr("class", "ann").attr("data-show", "0").attr("x", x(2006)).attr("y", y(avg) - 8).text(`2006–19 average: ${f1(avg)} a year`);
+    const early = d3.max(S.filter((d) => d.season <= 2019), (d) => d.total);
+    svg.append("text").attr("class", "ann").attr("data-show", "0").attr("x", x(2006)).attr("y", y(early) - 12).text(`Dashed line: 2006–19 average, ${f1(avg)} a year`);
     bindTip(svg.selectAll(".hit").data(seasons).join("rect").attr("class", "hit")
       .attr("x", (s) => x(s)).attr("width", x.step()).attr("y", m.t).attr("height", h - m.b - m.t)
       .attr("aria-label", (s) => bySeason.has(s) ? `${s}: ${bySeason.get(s).total} Big Ten tournament wins` : `${s}: no tournament`),
@@ -527,11 +528,12 @@ function panelTwist() {
     const h = fitH(node, Math.max(360, Math.min(520, w * 0.85)));
     const m = { t: narrow(w) ? 50 : 34, r: 18, b: 48, l: 46 };
     const x = d3.scaleLinear().domain([0, 80]).range([m.l, w - m.r]);
-    const y = d3.scaleLinear().domain([0, 100]).range([h - m.b, m.t]);
+    const lo = narrow(w) ? 10 : 20; // phones start lower: the two-line zone names at the bottom need the room
+    const y = d3.scaleLinear().domain([lo, 100]).range([h - m.b, m.t]);
     const alt = `Scatter plot of the ${Tw.n} Big Ten teams in 2025-26: share of points from first-year transfers versus win percentage. ` +
       `Correlation r = ${f2(Tw.r)}. ` + teams.map((d) => `${d.team} ${f0(d.x)}% newcomers, ${f0(d.y)}% wins`).join("; ") + ".";
     const svg = svgFor(node, w, h, alt);
-    gridY(svg, y, m.l, w - m.r, [0, 25, 50, 75, 100], (t) => t + "%");
+    gridY(svg, y, m.l, w - m.r, lo === 20 ? [20, 40, 60, 80, 100] : [10, 40, 70, 100], (t) => t + "%");
     axisX(svg, x, h - m.b, [0, 20, 40, 60, 80], (t) => t + "%");
     svg.append("text").attr("class", "axis-title").attr("x", w - m.r).attr("y", h - 6).attr("text-anchor", "end")
       .text("Share of points from newcomers →");
@@ -558,49 +560,87 @@ function panelTwist() {
 
     const dots = svg.append("g");
     teams.forEach((d) => dots.append("circle").attr("class", "pt b10" + (d.maryland ? " md" : "")).attr("data-k", d.team).attr("data-s", d.team)
-      .attr("cx", x(d.x)).attr("cy", y(d.y)).attr("r", d.maryland ? 8 : 6));
+      .attr("cx", x(d.x)).attr("cy", y(d.y)).attr("r", d.maryland ? 7 : 5));
 
-    // greedy label placement: try 8 positions, skip ones that overlap other labels, dots or the zone names
-    const placed = [];
-    svg.selectAll(".zone-lbl").each(function () { const bb = this.getBBox(); placed.push(bb); });
-    const dotBoxes = teams.map((d) => ({ x: x(d.x) - 7, y: y(d.y) - 7, width: 14, height: 14 }));
+    // Labels: every dot gets its name. Dots with close neighbours are labelled first. Each label tries spots around
+    // its own dot, nearest first, and skips any spot that would cover a dot, another label or a zone name.
+    // A label set away from its dot gets a thin line back to it.
     const hit = (a, c) => a.x < c.x + c.width && a.x + a.width > c.x && a.y < c.y + c.height && a.y + a.height > c.y;
-    const order = [...teams].sort((a, c) => (c.maryland - a.maryland) || (c.y - a.y));
-    order.forEach((d) => {
-      const t = svg.append("text").attr("class", d.maryland ? "lbl-strong" : "lbl").attr("data-s", d.team).text(d.team);
-      const bb = t.node().getBBox();
-      const cx = x(d.x), cy = y(d.y), r = d.maryland ? 11 : 9;
-      const base = [[r, 4, "start"], [-r, 4, "end"], [0, -r - 3, "middle"], [0, r + 12, "middle"],
-        [r - 2, -r, "start"], [-r + 2, -r, "end"], [r - 2, r + 10, "start"], [-r + 2, r + 10, "end"]];
-      // farther rings get a thin leader line back to the dot
-      const cands = [];
-      [1, 2.2, 3.4].forEach((k) => base.forEach(([dx, dy, a]) => cands.push([dx * k, dy * k + (k > 1 && dy > 0 ? 4 : 0), a, k])));
-      let ok = null;
-      for (const [dx, dy, a, k] of cands) {
-        const bx = a === "start" ? cx + dx : a === "end" ? cx + dx - bb.width : cx + dx - bb.width / 2;
-        const box = { x: bx, y: cy + dy - bb.height + 3, width: bb.width, height: bb.height - 2 };
-        if (box.x < m.l + 2 || box.x + box.width > w || box.y < m.t - 4 || box.y + box.height > h - m.b) continue;
-        if (placed.some((p) => hit(box, p))) continue;
-        if (dotBoxes.some((p) => hit(box, p))) continue;
-        ok = { dx, dy, a, box, k }; break;
-      }
-      if (!ok) { t.remove(); return; }   // name stays reachable in tooltip + table
-      t.attr("x", cx + ok.dx).attr("y", cy + ok.dy).attr("text-anchor", ok.a);
-      if (ok.k > 1) {
-        const lx = Math.max(ok.box.x, Math.min(cx, ok.box.x + ok.box.width));
-        const ly = Math.max(ok.box.y, Math.min(cy, ok.box.y + ok.box.height));
-        svg.insert("line", "g").attr("class", "note-line").attr("data-s", d.team).style("opacity", 0.6)
-          .attr("x1", cx).attr("y1", cy).attr("x2", lx).attr("y2", ly);
-      }
-      placed.push(ok.box);
-      if (d.maryland && !narrow(w)) {
-        svg.append("text").attr("class", "lbl-2").attr("data-s", d.team).attr("x", cx + ok.dx).attr("y", cy + ok.dy + 15).attr("text-anchor", ok.a)
-          .text(`${f1(d.x)}% newcomers · ${d.W}–${d.L}`);
-      }
-    });
+    const angles = [0, 180, -90, 90, -35, 35, -145, 145, -60, 60, -120, 120];
+    const rings = [4, 16, 30, 46, 64, 84, 106];
+    function placeLabels(P, bounds, placed, layer) {
+      const dm = narrow(w) ? 2 : 4;
+      const dotBoxes = P.map((p) => ({ x: p.cx - p.r - dm, y: p.cy - p.r - dm, width: 2 * p.r + 2 * dm, height: 2 * p.r + 2 * dm, cx: p.cx, cy: p.cy }));
+      const crowd = (p) => P.filter((q) => q !== p && Math.hypot(q.cx - p.cx, q.cy - p.cy) < 40).length;
+      const order = [...P].filter((p) => p.label).sort((a, c) => (c.d.maryland - a.d.maryland) || (crowd(c) - crowd(a)) || (a.cy - c.cy));
+      const leaders = layer.insert("g", ":first-child");
+      order.forEach((p) => {
+        const { d, cx, cy, r } = p;
+        const t = layer.append("text").attr("class", d.maryland ? "lbl-strong" : "lbl").attr("data-s", d.group ? null : d.team).text(d.team);
+        const sub = d.maryland && !narrow(w)
+          ? layer.append("text").attr("class", "lbl-2").attr("data-s", d.team).text(`${f1(d.x)}% newcomers · ${d.W}–${d.L}`) : null;
+        const b1 = t.node().getBBox(), b2 = sub ? sub.node().getBBox() : { width: 0, height: 0 };
+        const bw = Math.max(b1.width, b2.width), bh = b1.height + (sub ? 15 : 0);
+        // its own dot(s) only need to stay uncovered; other dots also keep a margin
+        const others = dotBoxes.filter((q) => Math.hypot(q.cx - cx, q.cy - cy) > r);
+        const own = dotBoxes.filter((q) => Math.hypot(q.cx - cx, q.cy - cy) <= r).map((q) => ({ x: q.x + dm - 1, y: q.y + dm - 1, width: q.width - 2 * dm + 2, height: q.height - 2 * dm + 2 }));
+        let ok = null;
+        for (const gap of rings) {
+          for (const deg of angles) {
+            const a = (deg * Math.PI) / 180, dist = r + gap, c = Math.cos(a), s = Math.sin(a);
+            const anchor = c > 0.3 ? "start" : c < -0.3 ? "end" : "middle";
+            const ax = cx + dist * c, my = cy + dist * s;
+            const bx = anchor === "start" ? ax : anchor === "end" ? ax - bw : ax - bw / 2;
+            const by = s < -0.3 ? my - bh : s > 0.3 ? my : my - b1.height / 2;
+            const pd = narrow(w) ? 1 : 5;   // room around each label (less on phones, where space is short)
+            const box = { x: bx - pd, y: by - pd + 1, width: bw + 2 * pd, height: bh + 2 * pd - 2 };
+            if (box.x < bounds.x0 || box.x + box.width > bounds.x1 || box.y < bounds.y0 || box.y + box.height > bounds.y1) continue;
+            const tight = { x: bx, y: by, width: bw, height: bh };
+            if (placed.some((q) => hit(box, q)) || others.some((q) => hit(box, q)) || own.some((q) => hit(tight, q))) continue;
+            ok = { anchor, ax, by, box, gap };
+            break;
+          }
+          if (ok) break;
+        }
+        if (!ok) { t.remove(); if (sub) sub.remove(); return; }   // name stays reachable in tooltip + table
+        const base = ok.by + b1.height * 0.78;
+        t.attr("x", ok.ax).attr("y", base).attr("text-anchor", ok.anchor);
+        if (sub) sub.attr("x", ok.ax).attr("y", base + 15).attr("text-anchor", ok.anchor);
+        if (ok.gap > 4) {
+          const lx = Math.max(ok.box.x, Math.min(cx, ok.box.x + ok.box.width));
+          const ly = Math.max(ok.box.y, Math.min(cy, ok.box.y + ok.box.height));
+          const len = Math.hypot(lx - cx, ly - cy) || 1;
+          leaders.append("line").attr("class", "note-line").attr("data-s", d.group ? null : d.team).style("opacity", 0.6)
+            .attr("x1", cx + ((lx - cx) / len) * (r + 1)).attr("y1", cy + ((ly - cy) / len) * (r + 1)).attr("x2", lx).attr("y2", ly);
+        }
+        placed.push(ok.box);
+      });
+    }
 
-    bindTip(svg.selectAll(".hit").data(teams).join("circle").attr("class", "hit")
-      .attr("cx", (d) => x(d.x)).attr("cy", (d) => y(d.y)).attr("r", 14)
+    // Teams whose dots touch (their numbers are less than 1 point apart) share one label, e.g. "Michigan & Iowa",
+    // so it is clear that two teams sit at that spot.
+    const placed = [];
+    svg.selectAll(".zone-lbl").each(function () { placed.push(this.getBBox()); });
+    const MP = teams.map((d) => ({ d, cx: x(d.x), cy: y(d.y), r: d.maryland ? 7 : 5 }));
+    const groups = [];
+    [...MP].sort((a, c) => a.cy - c.cy).forEach((p) => {
+      const g = groups.find((g) => !g.some((q) => q.d.maryland) && !p.d.maryland && g.some((q) => Math.hypot(q.cx - p.cx, q.cy - p.cy) < q.r + p.r + 3));
+      if (g) g.push(p); else groups.push([p]);
+    });
+    const LP = groups.map((g) => g.length === 1 ? { ...g[0], label: true } : {
+      // no data-s: a shared label stays visible whichever team a story step highlights
+      d: { team: g.map((q) => q.d.team).join(", ").replace(/, ([^,]*)$/, " & $1"), maryland: false, group: true }, label: true,
+      cx: d3.mean(g, (q) => q.cx), cy: d3.mean(g, (q) => q.cy),
+      r: d3.max(g, (q) => Math.hypot(q.cx - d3.mean(g, (z) => z.cx), q.cy - d3.mean(g, (z) => z.cy))) + 5,
+    });
+    placeLabels(LP, { x0: m.l + 2, x1: w, y0: m.t - 4, y1: h - m.b }, placed, svg);
+
+    const vor = d3.Delaunay.from(teams, (d) => x(d.x), (d) => y(d.y)).voronoi([m.l, m.t - 10, w - m.r, h - m.b]);
+    const hitDefs = svg.append("defs");
+    teams.forEach((d, i) => hitDefs.append("clipPath").attr("id", `${node.id}-hit-${i}`)
+      .append("circle").attr("cx", x(d.x)).attr("cy", y(d.y)).attr("r", 22));
+    bindTip(svg.selectAll(".hit").data(teams).join("path").attr("class", "hit")
+      .attr("d", (d, i) => vor.renderCell(i)).attr("clip-path", (d, i) => `url(#${node.id}-hit-${i})`)
       .attr("aria-label", (d) => `${d.team}: ${f1(d.x)}% of points from newcomers, ${d.W}–${d.L}`),
     (d) => ({
       title: d.full,
@@ -647,7 +687,7 @@ function panelCrowds() {
 
   function draw(node, w) {
     const h = fitH(node, narrow(w) ? 320 : 360);
-    const m = { t: 22, r: narrow(w) ? 12 : 140, b: 34, l: 48 };
+    const m = { t: narrow(w) ? 22 : 44, r: narrow(w) ? 12 : 140, b: 34, l: 48 };
     const x = d3.scaleLinear().domain([2013.5, 2026.5]).range([m.l, w - m.r]);
     const y = d3.scaleLinear().domain([0, 5000]).range([h - m.b, m.t]);
     const alt = "Line chart of median home attendance for the same teams each season. Long-time Big Ten members: " +
@@ -659,6 +699,7 @@ function panelCrowds() {
     const ticks = narrow(w) ? [2014, 2017, 2020, 2023, 2026] : d3.range(2014, 2027, 2);
     axisX(svg, x, h - m.b, ticks, yr(w));
     svg.append("text").attr("class", "lbl-2").attr("x", x(2016.5)).attr("y", m.t + 14).attr("text-anchor", "middle").text("partial records");
+    svg.append("text").attr("class", "axis-title").attr("x", m.l).attr("y", m.t - 16).text(narrow(w) ? "" : "Median home crowd (people per game)");
 
     const covid = (d) => d.covid || d.median == null;
     segLine(svg, B10, (d) => x(d.season), (d) => y(d.median), "b10", (d) => d.partial, covid);
@@ -671,10 +712,12 @@ function panelCrowds() {
     const lastB = B10[B10.length - 1], lastR = REST[REST.length - 1];
     const endLab = (d, text1, text2, dy) => {
       const t = svg.append("text").attr("class", "lbl-strong").attr("data-show", "2 3");
-      if (narrow(w)) { t.attr("x", x(d.season)).attr("y", y(d.median) + dy).attr("text-anchor", "end").text(text1); }
-      else {
+      if (narrow(w)) {
+        t.attr("x", x(d.season)).attr("y", y(d.median) + dy).attr("text-anchor", "end").text(text1);
+        svg.append("text").attr("class", "lbl-2").attr("x", x(d.season)).attr("y", y(d.median) + dy - 17).attr("text-anchor", "end").text(text2.replace(/ \(.*\)$/, ""));
+      } else {
         t.attr("x", x(d.season) + 10).attr("y", y(d.median) - 3).attr("dy", "0.32em").text(text1);
-        svg.append("text").attr("class", "lbl-2").attr("data-show", "2 3").attr("x", x(d.season) + 10).attr("y", y(d.median) + 16).text(text2);
+        svg.append("text").attr("class", "lbl-2").attr("x", x(d.season) + 10).attr("y", y(d.median) + 16).text(text2);
       }
     };
     endLab(lastB, f0(lastB.median), `Big Ten (${lastB.teams} teams)`, -12);
@@ -1119,7 +1162,12 @@ function stories() {
       parts: [`2026: `, b(`${big.wins} wins, the most of any conference`), ` (${others.slice(0, 2).map((d) => `${d.conf} ${d.wins}`).join(", ")}). Long-time members won ${by(2026).longtime}, and ${T.winner_short} won the title, ${T.winner_pts}–${T.loser_pts} over ${T.loser_short}.`] },
     { num: `${f2(big.wpt)} per team`, focus: null,
       parts: [`Deepest, not best: the Big Ten had ${big.teams} teams in the 2026 field, but won `, b(`${f2(big.wpt)} games per team`), `, behind ${better.map((d) => `${d.conf} (${f2(d.wpt)})`).join(" and ")}. Per team it rose from ${f2(eB("2006-2019").wpt)} (2006–19) to ${f2(eB("2023-2026").wpt)} (2023–26).`] },
-  ], (i) => { if (!stacked()) setRiseView(i === 4 ? "perteam" : "total"); }, 3);
+  ], ((last) => (i) => {
+    document.querySelector("[data-rise]").parentNode.style.display = !stacked() && i !== 4 ? "none" : "";
+    if (stacked() || i === last) return;
+    last = i;
+    setRiseView(i === 4 ? "perteam" : "total");
+  })(null), 3);
 
   const Tw = D.twist, mx = Tw.median_x, my = Tw.median_y;
   const zone = (d) => (d.x > mx ? "Reloaded" : "Homegrown") + " & " + (d.y > my ? "rolling" : "rebuilding");
